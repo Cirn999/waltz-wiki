@@ -1,0 +1,994 @@
+{
+  "url": "https://wiki.biligame.com/metalwaltz/钢舞姬评分表",
+  "sourceUpdatedAt": "2026-12-02",
+  "capturedAt": "2026-12-06",
+  "editor": "闲鱼绯红",
+  "revision": 8827,
+  "notice": "★星级仅代表推荐等级，不作为绝对强度评判标准",
+  "tables": [
+    {
+      "mode": "PVE",
+      "tiers": [
+        {
+          "rank": "SS",
+          "label": "强无敌",
+          "range": "95～100",
+          "groups": [
+            [
+              {
+                "id": 9936,
+                "sourceName": "麦依芽"
+              },
+              {
+                "id": 9854,
+                "sourceName": "278工程"
+              },
+              {
+                "id": 6761,
+                "sourceName": "IS-7"
+              },
+              {
+                "id": 9889,
+                "sourceName": "米诺陶"
+              },
+              {
+                "id": 9829,
+                "sourceName": "292工程"
+              }
+            ],
+            [
+              {
+                "id": 9838,
+                "sourceName": "艾丽莎"
+              },
+              {
+                "id": 9879,
+                "sourceName": "缪"
+              },
+              {
+                "id": 9858,
+                "sourceName": "LOSAT"
+              },
+              {
+                "id": 9848,
+                "sourceName": "AMX-10M ACRA"
+              },
+              {
+                "id": 9976,
+                "sourceName": "Pill-Box"
+              },
+              {
+                "id": 9828,
+                "sourceName": "ISU-122-2"
+              }
+            ],
+            [
+              {
+                "id": 9903,
+                "sourceName": "300轻型坦克"
+              },
+              {
+                "id": 9973,
+                "sourceName": "FV101蝎式"
+              },
+              {
+                "id": 9859,
+                "sourceName": "AMX-10 TMC-81"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "S",
+          "label": "常规主力",
+          "range": "85～99",
+          "groups": [
+            [
+              {
+                "id": 9955,
+                "sourceName": "195工程"
+              },
+              {
+                "id": 9925,
+                "sourceName": "640工程"
+              },
+              {
+                "id": 9892,
+                "sourceName": "M1 CATTB"
+              },
+              {
+                "id": 9851,
+                "sourceName": "432工程"
+              },
+              {
+                "id": 9977,
+                "sourceName": "Class3俾斯麦"
+              },
+              {
+                "id": 9896,
+                "sourceName": "VT-4"
+              },
+              {
+                "id": 9868,
+                "sourceName": "挑战者2"
+              },
+              {
+                "id": 9849,
+                "sourceName": "BK1970"
+              },
+              {
+                "id": 9771,
+                "sourceName": "LT-432"
+              },
+              {
+                "id": 9919,
+                "sourceName": "T72M1"
+              },
+              {
+                "id": 7811,
+                "sourceName": "BTR-60轮式"
+              },
+              {
+                "id": 7381,
+                "sourceName": "MBT-70"
+              }
+            ],
+            [
+              {
+                "id": 9865,
+                "sourceName": "PLZ05"
+              },
+              {
+                "id": 9561,
+                "sourceName": "83式"
+              },
+              {
+                "id": 9914,
+                "sourceName": "圣卡洛斯"
+              },
+              {
+                "id": 7121,
+                "sourceName": "SU-152G"
+              },
+              {
+                "id": 9885,
+                "sourceName": "T-62M"
+              },
+              {
+                "id": 9855,
+                "sourceName": "YW531H"
+              },
+              {
+                "id": 7771,
+                "sourceName": "WZ303"
+              },
+              {
+                "id": 9928,
+                "sourceName": "柔"
+              },
+              {
+                "id": 7281,
+                "sourceName": "M109A3GN"
+              },
+              {
+                "id": 7511,
+                "sourceName": "BM-24T"
+              },
+              {
+                "id": 9923,
+                "sourceName": "AMX-10 ALLARM"
+              }
+            ],
+            [
+              {
+                "id": 6132,
+                "sourceName": "WZ131"
+              },
+              {
+                "id": 9984,
+                "sourceName": "K-90"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "A",
+          "label": "略有短板",
+          "range": "80～95",
+          "groups": [
+            [
+              {
+                "id": 9898,
+                "sourceName": "SARAH"
+              },
+              {
+                "id": 9852,
+                "sourceName": "Strv 2000"
+              },
+              {
+                "id": 9902,
+                "sourceName": "VK3601"
+              },
+              {
+                "id": 6756,
+                "sourceName": "T18E2猎猪犬"
+              }
+            ],
+            [
+              {
+                "id": 9905,
+                "sourceName": "天龙座"
+              },
+              {
+                "id": 9954,
+                "sourceName": "Ro.em ML-20"
+              },
+              {
+                "id": 9904,
+                "sourceName": "M110A2CBS"
+              },
+              {
+                "id": 9938,
+                "sourceName": "M44T"
+              },
+              {
+                "id": 9521,
+                "sourceName": "查狄伦155"
+              },
+              {
+                "id": 7761,
+                "sourceName": "59-1式自行"
+              },
+              {
+                "id": 9873,
+                "sourceName": "VBPA Centauro"
+              },
+              {
+                "id": 9921,
+                "sourceName": "NASU NA-140"
+              }
+            ],
+            [
+              {
+                "id": 9967,
+                "sourceName": "T39"
+              },
+              {
+                "id": 7002,
+                "sourceName": "迷你埃普西隆"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "B",
+          "label": "特殊用途",
+          "range": "60～95",
+          "groups": [
+            [
+              {
+                "id": 7491,
+                "sourceName": "鼠式"
+              },
+              {
+                "id": 9932,
+                "sourceName": "兰布达(礼服)"
+              },
+              {
+                "id": 7231,
+                "sourceName": "Xi-ZWEI"
+              },
+              {
+                "id": 9876,
+                "sourceName": "豹2K"
+              }
+            ],
+            [
+              {
+                "id": 6083,
+                "sourceName": "野蜂后期型"
+              },
+              {
+                "id": 7561,
+                "sourceName": "BRDM-1"
+              },
+              {
+                "id": 9861,
+                "sourceName": "Bofors Sav 12"
+              },
+              {
+                "id": 9934,
+                "sourceName": "62G"
+              },
+              {
+                "id": 9866,
+                "sourceName": "查狄伦105AM"
+              },
+              {
+                "id": 6414,
+                "sourceName": "SU-8"
+              },
+              {
+                "id": 6512,
+                "sourceName": "BM-13喀秋莎"
+              },
+              {
+                "id": 7191,
+                "sourceName": "M50昂图斯"
+              },
+              {
+                "id": 9211,
+                "sourceName": "FV4202"
+              },
+              {
+                "id": 7661,
+                "sourceName": "T-54AT-3"
+              },
+              {
+                "id": 7091,
+                "sourceName": "弹链狐"
+              },
+              {
+                "id": 9978,
+                "sourceName": "KPZ TIII"
+              },
+              {
+                "id": 9901,
+                "sourceName": "282工程"
+              },
+              {
+                "id": 9986,
+                "sourceName": "豹2A4"
+              },
+              {
+                "id": 9924,
+                "sourceName": "122三液"
+              },
+              {
+                "id": 9933,
+                "sourceName": "AMX-32"
+              },
+              {
+                "id": 9907,
+                "sourceName": "T95E6"
+              },
+              {
+                "id": 9872,
+                "sourceName": "10式"
+              },
+              {
+                "id": 9847,
+                "sourceName": "AS-52"
+              }
+            ],
+            [
+              {
+                "id": 9831,
+                "sourceName": "WZ-211"
+              },
+              {
+                "id": 9951,
+                "sourceName": "2S9秋牡丹"
+              },
+              {
+                "id": 9971,
+                "sourceName": "AMX-10RC"
+              },
+              {
+                "id": 9899,
+                "sourceName": "ALVT"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "C",
+          "label": "有也能用",
+          "range": "70～90",
+          "groups": [
+            [
+              {
+                "id": 9571,
+                "sourceName": "WZ-111"
+              },
+              {
+                "id": 9631,
+                "sourceName": "T55 Enigma"
+              },
+              {
+                "id": 7721,
+                "sourceName": "兰森"
+              },
+              {
+                "id": 7007,
+                "sourceName": "伊塔ZWEI"
+              },
+              {
+                "id": 9751,
+                "sourceName": "AMX-65T"
+              },
+              {
+                "id": 9843,
+                "sourceName": "Kranvagn"
+              }
+            ],
+            [
+              {
+                "id": 9895,
+                "sourceName": "MOWAG轮式火箭炮"
+              },
+              {
+                "id": 9897,
+                "sourceName": "M-60"
+              },
+              {
+                "id": 9711,
+                "sourceName": "AKV-151"
+              },
+              {
+                "id": 9906,
+                "sourceName": "圣剑"
+              }
+            ],
+            [
+              {
+                "id": 9985,
+                "sourceName": "170工程"
+              },
+              {
+                "id": 9837,
+                "sourceName": "阿喀琉斯MK-IIC"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "D",
+          "label": "备选项",
+          "range": "60～85",
+          "groups": [
+            [
+              {
+                "id": 6911,
+                "sourceName": "A41"
+              },
+              {
+                "id": 9835,
+                "sourceName": "AMX-50重装型"
+              },
+              {
+                "id": 9929,
+                "sourceName": "244工程"
+              },
+              {
+                "id": 9949,
+                "sourceName": "752工程"
+              },
+              {
+                "id": 6203,
+                "sourceName": "虎B(105mm)"
+              },
+              {
+                "id": 6912,
+                "sourceName": "百夫长MK-III"
+              },
+              {
+                "id": 6103,
+                "sourceName": "虎式E型"
+              }
+            ],
+            [
+              {
+                "id": 9801,
+                "sourceName": "谢尔曼MAKMAT"
+              },
+              {
+                "id": 6515,
+                "sourceName": "T-60-BM-8-24"
+              },
+              {
+                "id": 6991,
+                "sourceName": "BM21冰雹"
+              },
+              {
+                "id": 9731,
+                "sourceName": "PanterIII L-21-E-3"
+              }
+            ],
+            [
+              {
+                "id": 7671,
+                "sourceName": "E-25保时捷型"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "E",
+          "label": "观望区",
+          "range": "60～80",
+          "groups": [
+            [
+              {
+                "id": 6825,
+                "sourceName": "T-62"
+              },
+              {
+                "id": 6065,
+                "sourceName": "豹式F型"
+              },
+              {
+                "id": 9891,
+                "sourceName": "M60A2"
+              },
+              {
+                "id": 6764,
+                "sourceName": "T-10M"
+              },
+              {
+                "id": 9992,
+                "sourceName": "百夫长MK-III32磅"
+              },
+              {
+                "id": 9959,
+                "sourceName": "FV4201"
+              },
+              {
+                "id": 7531,
+                "sourceName": "FV4030"
+              },
+              {
+                "id": 7911,
+                "sourceName": "勒克莱尔"
+              },
+              {
+                "id": 6294,
+                "sourceName": "IS-3"
+              }
+            ],
+            [
+              {
+                "id": 9781,
+                "sourceName": "AML-60"
+              },
+              {
+                "id": 9832,
+                "sourceName": "Sd.Kfz.251 Calliope"
+              }
+            ],
+            [
+              {
+                "id": 6072,
+                "sourceName": "T24E1"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "PVP",
+      "tiers": [
+        {
+          "rank": "SS",
+          "label": "强无敌",
+          "range": "95～100",
+          "groups": [
+            [
+              {
+                "id": 9854,
+                "sourceName": "278工程"
+              },
+              {
+                "id": 6761,
+                "sourceName": "IS-7"
+              },
+              {
+                "id": 9829,
+                "sourceName": "292工程"
+              }
+            ],
+            [
+              {
+                "id": 9838,
+                "sourceName": "艾丽莎"
+              },
+              {
+                "id": 9858,
+                "sourceName": "LOSAT"
+              },
+              {
+                "id": 9879,
+                "sourceName": "缪"
+              },
+              {
+                "id": 9905,
+                "sourceName": "天龙座"
+              }
+            ],
+            [
+              {
+                "id": 9896,
+                "sourceName": "VT-4"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "S",
+          "label": "常规主力",
+          "range": "85～99",
+          "groups": [
+            [
+              {
+                "id": 9955,
+                "sourceName": "195工程"
+              },
+              {
+                "id": 9925,
+                "sourceName": "640工程"
+              },
+              {
+                "id": 9892,
+                "sourceName": "M1 CATTB"
+              },
+              {
+                "id": 9889,
+                "sourceName": "米诺陶"
+              },
+              {
+                "id": 9936,
+                "sourceName": "麦依芽"
+              }
+            ],
+            [
+              {
+                "id": 9887,
+                "sourceName": "Jagdmarder"
+              },
+              {
+                "id": 9979,
+                "sourceName": "T-54-152"
+              },
+              {
+                "id": 9924,
+                "sourceName": "122三液"
+              },
+              {
+                "id": 9872,
+                "sourceName": "10式"
+              },
+              {
+                "id": 9828,
+                "sourceName": "ISU-122-2"
+              }
+            ],
+            [
+              {
+                "id": 9903,
+                "sourceName": "300轻型坦克"
+              },
+              {
+                "id": 9771,
+                "sourceName": "LT-432"
+              },
+              {
+                "id": 6132,
+                "sourceName": "WZ131"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "A",
+          "label": "地形高手",
+          "range": "65～90",
+          "groups": [
+            [
+              {
+                "id": 9977,
+                "sourceName": "Class3俾斯麦"
+              }
+            ],
+            [
+              {
+                "id": 9993,
+                "sourceName": "普希"
+              },
+              {
+                "id": 9894,
+                "sourceName": "906工程"
+              },
+              {
+                "id": 7821,
+                "sourceName": "豹1宝沃"
+              },
+              {
+                "id": 9882,
+                "sourceName": "Radpanzer 90"
+              },
+              {
+                "id": 9876,
+                "sourceName": "豹2K"
+              },
+              {
+                "id": 7031,
+                "sourceName": "2B1奥卡"
+              },
+              {
+                "id": 9885,
+                "sourceName": "T-62M"
+              },
+              {
+                "id": 9907,
+                "sourceName": "T95E6"
+              },
+              {
+                "id": 9847,
+                "sourceName": "AS-52"
+              },
+              {
+                "id": 9917,
+                "sourceName": "火神歼击车"
+              },
+              {
+                "id": 9886,
+                "sourceName": "450工程"
+              }
+            ],
+            [
+              {
+                "id": 7051,
+                "sourceName": "山猫"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "B",
+          "label": "特殊用途",
+          "range": "60～95",
+          "groups": [
+            [
+              {
+                "id": 7491,
+                "sourceName": "鼠式"
+              },
+              {
+                "id": 9932,
+                "sourceName": "兰布达(礼服)"
+              }
+            ],
+            [
+              {
+                "id": 9873,
+                "sourceName": "VBPA Centauro"
+              },
+              {
+                "id": 7581,
+                "sourceName": "775工程"
+              },
+              {
+                "id": 9869,
+                "sourceName": "斯柯达FH-305"
+              },
+              {
+                "id": 9201,
+                "sourceName": "WZ-522"
+              },
+              {
+                "id": 9883,
+                "sourceName": "1200工程"
+              },
+              {
+                "id": 9909,
+                "sourceName": "112工程"
+              },
+              {
+                "id": 9982,
+                "sourceName": "AFP-3"
+              },
+              {
+                "id": 9671,
+                "sourceName": "SKOT-2AM"
+              },
+              {
+                "id": 9937,
+                "sourceName": "欧米伽"
+              }
+            ],
+            [
+              {
+                "id": 9831,
+                "sourceName": "WZ-211"
+              },
+              {
+                "id": 9951,
+                "sourceName": "2S9秋牡丹"
+              },
+              {
+                "id": 9971,
+                "sourceName": "AMX-10RC"
+              },
+              {
+                "id": 9899,
+                "sourceName": "ALVT"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "C",
+          "label": "有也能用",
+          "range": "70～90",
+          "groups": [
+            [
+              {
+                "id": 9849,
+                "sourceName": "BK1970"
+              },
+              {
+                "id": 9631,
+                "sourceName": "T55 Enigma"
+              }
+            ],
+            [
+              {
+                "id": 7091,
+                "sourceName": "弹链狐"
+              },
+              {
+                "id": 9978,
+                "sourceName": "KPZ TIII"
+              },
+              {
+                "id": 9991,
+                "sourceName": "782工程"
+              },
+              {
+                "id": 9898,
+                "sourceName": "SARAH"
+              },
+              {
+                "id": 9864,
+                "sourceName": "UDES-XX20"
+              },
+              {
+                "id": 9846,
+                "sourceName": "SFGP"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "rank": "D",
+          "label": "备选项",
+          "range": "60～85",
+          "groups": [
+            [
+              {
+                "id": 9868,
+                "sourceName": "挑战者2"
+              },
+              {
+                "id": 7811,
+                "sourceName": "BTR-60轮式"
+              },
+              {
+                "id": 7381,
+                "sourceName": "MBT-70"
+              }
+            ],
+            [
+              {
+                "id": 9833,
+                "sourceName": "261-2工程"
+              },
+              {
+                "id": 9861,
+                "sourceName": "Bofors Sav 12"
+              },
+              {
+                "id": 9976,
+                "sourceName": "Pill-Box"
+              },
+              {
+                "id": 9852,
+                "sourceName": "Strv 2000"
+              },
+              {
+                "id": 9867,
+                "sourceName": "涅墨西斯"
+              },
+              {
+                "id": 9997,
+                "sourceName": "豹1(奥托)"
+              }
+            ],
+            [
+              {
+                "id": 9751,
+                "sourceName": "AMX-65T"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "E",
+          "label": "观望区",
+          "range": "60～80",
+          "groups": [
+            [
+              {
+                "id": 9919,
+                "sourceName": "T72M1"
+              },
+              {
+                "id": 9571,
+                "sourceName": "WZ-111"
+              },
+              {
+                "id": 9949,
+                "sourceName": "752工程"
+              },
+              {
+                "id": 7531,
+                "sourceName": "FV4030"
+              },
+              {
+                "id": 7911,
+                "sourceName": "勒克莱尔"
+              }
+            ],
+            [
+              {
+                "id": 9931,
+                "sourceName": "Bofors Tornvagn"
+              },
+              {
+                "id": 9851,
+                "sourceName": "432工程"
+              },
+              {
+                "id": 7661,
+                "sourceName": "T-54AT-3"
+              },
+              {
+                "id": 6911,
+                "sourceName": "A41"
+              },
+              {
+                "id": 9521,
+                "sourceName": "查狄伦155"
+              },
+              {
+                "id": 9928,
+                "sourceName": "柔"
+              },
+              {
+                "id": 9904,
+                "sourceName": "M110A2CBS"
+              },
+              {
+                "id": 9857,
+                "sourceName": "迫击虎"
+              }
+            ],
+            [
+              {
+                "id": 7671,
+                "sourceName": "E-25保时捷型"
+              },
+              {
+                "id": 9934,
+                "sourceName": "62G"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

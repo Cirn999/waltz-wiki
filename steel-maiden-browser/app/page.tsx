@@ -33,6 +33,7 @@ import { squarePortraitCanvases } from "./portraitCanvas";
 import { createManualGraph, type ManualGraph } from "./researchManualGraph";
 import ArchiveSearch from "./ArchiveSearch";
 import CardAtlas, { type CardAtlasMode, type CardAtlasSkinMode } from "./CardAtlas";
+import RatingTable from "./RatingTable";
 import { createAtlasTeamWorkspace, updateAtlasTeam } from "./atlasTeamState";
 import TableAmmunition from "./TableAmmunition";
 import type { ChartKind } from "./attributeChartMath";
@@ -2437,7 +2438,7 @@ export default function Home() {
   const [sortKey, setSortKey] = useState<SortKey>("power");
   const [descending, setDescending] = useState(true);
   const [selectedTalentSort, setSelectedTalentSort] = useState("");
-  const [viewMode, setViewMode] = useState<"table" | "cards" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories">("cards");
+  const [viewMode, setViewMode] = useState<"table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories">("cards");
   const [cardAtlasMode, setCardAtlasMode] = useState<CardAtlasMode>("avatars");
   const [atlasTeamWorkspace, setAtlasTeamWorkspace] = useState(createAtlasTeamWorkspace);
   const [cardAtlasSkinMode, setCardAtlasSkinMode] = useState<CardAtlasSkinMode>("merged");
@@ -2603,7 +2604,7 @@ export default function Home() {
     setViewMode("research");
     setTimeout(() => document.querySelector(".research-archive")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   }
-  function openView(mode: "table" | "cards" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories") {
+  function openView(mode: "table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories") {
     setViewMode(mode);
     if (mode === "cards") setCardAtlasMode("avatars");
     setNavOpen(null);
@@ -2618,12 +2619,13 @@ export default function Home() {
       <a className="brand" href="#top" aria-label="钢舞姬战术档案库"><span className="brand-mark">W</span><span><small>STEEL MAIDEN ARCHIVE</small><strong>钢舞姬战术档案库</strong></span></a>
       <nav className="primary-navigation" aria-label="主要栏目">
         <div className="primary-nav-group" data-open={navOpen === "maidens"} onMouseEnter={() => setNavOpen("maidens")} onMouseLeave={() => setNavOpen((current) => current === "maidens" ? null : current)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setNavOpen((current) => current === "maidens" ? null : current); }}>
-          <button className={`primary-nav-trigger ${viewMode === "table" || viewMode === "cards" || viewMode === "research" || viewMode === "researchGraph" ? "active" : ""}`} type="button" aria-haspopup="menu" aria-controls="maiden-section-menu" aria-expanded={navOpen === "maidens"} onFocus={() => setNavOpen("maidens")} onClick={() => setNavOpen("maidens")}><span>钢舞姬</span><i aria-hidden="true">⌄</i></button>
+          <button className={`primary-nav-trigger ${viewMode === "table" || viewMode === "cards" || viewMode === "ratings" || viewMode === "research" || viewMode === "researchGraph" ? "active" : ""}`} type="button" aria-haspopup="menu" aria-controls="maiden-section-menu" aria-expanded={navOpen === "maidens"} onFocus={() => setNavOpen("maidens")} onClick={() => setNavOpen("maidens")}><span>钢舞姬</span><i aria-hidden="true">⌄</i></button>
           <div className="primary-nav-menu" id="maiden-section-menu" role="menu" aria-label="钢舞姬">
             <button className={viewMode === "cards" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("cards")}><span><b>卡牌图鉴</b><small>卡面与头像集卡册，点击查看档案</small></span><i>01</i></button>
             <button className={viewMode === "table" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("table")}><span><b>属性表</b><small>全量属性、筛选、排序与对比</small></span><i>02</i></button>
             <button className={viewMode === "research" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("research")}><span><b>研发配方</b><small>查看研发条件、资源与上下级</small></span><i>03</i></button>
             <button className={viewMode === "researchGraph" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("researchGraph")}><span><b>研发路线</b><small>纵览完整研发网络与分支</small></span><i>04</i></button>
+            <button className={viewMode === "ratings" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("ratings")}><span><b>评分表</b><small>PVE、PVP 推荐等级与角色档案</small></span><i>05</i></button>
           </div>
         </div>
         <div className="primary-nav-group" data-open={navOpen === "manual"} onMouseEnter={() => setNavOpen("manual")} onMouseLeave={() => setNavOpen((current) => current === "manual" ? null : current)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setNavOpen((current) => current === "manual" ? null : current); }}>
@@ -2687,6 +2689,7 @@ export default function Home() {
     </section>}
 
     {viewMode === "cards" && <CardAtlas rows={rows} pinnedIds={pinnedIds} allRows={dataset.rows} teamWorkspace={atlasTeamWorkspace} onTeamAction={(action) => setAtlasTeamWorkspace((current) => updateAtlasTeam(current, action))} mode={cardAtlasMode} skinMode={cardAtlasSkinMode} limit={limit} selectedTalents={filters.talents} onOpen={setDetailId} onLoadMore={(displayed) => setLimit((value) => Math.max(value, displayed) + 48)} onResetFilters={clearConditions} hasFilters={hasRegularConditions} />}
+    {viewMode === "ratings" && <RatingTable maidens={dataset.rows} onOpenMaiden={setDetailId} />}
 
     {viewMode === "research" && researchData && <ResearchWorkspace key={`research:${researchFocusId ?? "default"}`} data={researchData} maidens={dataset.rows} mode="research" focusId={researchFocusId} onOpenResearch={openResearchTree} manualHistory={manualResearchHistory} onManualHistoryChange={setManualResearchHistory} routeMode={researchRouteMode} onRouteModeChange={setResearchRouteMode} />}
     {viewMode === "researchGraph" && researchData && <ResearchWorkspace key="researchGraph" data={researchData} maidens={dataset.rows} mode="researchGraph" focusId={null} onOpenResearch={openResearchTree} manualHistory={manualResearchHistory} onManualHistoryChange={setManualResearchHistory} routeMode={researchRouteMode} onRouteModeChange={setResearchRouteMode} />}
@@ -2709,6 +2712,6 @@ export default function Home() {
       <MultiFilterRow label="才艺（且）" options={[...new Map(dataset.rows.flatMap((row) => row.talents.map((talent) => [talent.name, { name: talent.name, image: talent.image }]))).values()]} selected={filterDraft.talents} onToggle={(value) => setFilterDraft((current) => ({ ...current, talents: current.talents.includes(value) ? current.talents.filter((item) => item !== value) : [...current.talents, value] }))} />
       <MaidenFilterLastRow huntOptions={dataset.facets.huntTraits.map((name) => ({ name }))} huntTraits={filterDraft.huntTraits} onHuntChange={(value) => setFilterDraft((current) => ({ ...current, huntTraits: value }))} includeUnimplemented={filterDraft.includeUnimplemented} onImplementationChange={(includeUnimplemented) => setFilterDraft((current) => ({ ...current, includeUnimplemented }))} />
     </div></CardFilterDialog>}
-    <footer><span>钢铁华尔兹 · 测试服静态配置档案</span><span>{viewMode === "base" ? "建筑与物资来自客户端配置，实际刷新与活动开放以游戏内为准" : viewMode === "stages" ? "关卡内容来自客户端静态配置，活动开放状态以游戏内为准" : viewMode === "table" && commanderSimulation.active ? "培养上限假设资源充足；按车辆等级满足亮星与授勋条件，计入可解锁科技和魔改" : "数据不含装备、好感、账号科技及战斗临时加成"}</span></footer>
+    <footer className="site-footer"><span>钢铁华尔兹 · 测试服静态配置档案</span><span>{viewMode === "base" ? "建筑与物资来自客户端配置，实际刷新与活动开放以游戏内为准" : viewMode === "stages" ? "关卡内容来自客户端静态配置，活动开放状态以游戏内为准" : viewMode === "table" && commanderSimulation.active ? "培养上限假设资源充足；按车辆等级满足亮星与授勋条件，计入可解锁科技和魔改" : "数据不含装备、好感、账号科技及战斗临时加成"}</span><span className="site-registration"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">鲁ICP备2022013435号-2</a></span></footer>
   </main>;
 }

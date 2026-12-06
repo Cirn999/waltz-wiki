@@ -34,6 +34,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run verify:archive-assets
       - run: npm run verify:atlas-team && npm run verify:technology-paths
+      - run: npm run verify:rating-table
       - run: npm run build:pages && npm run verify:pages
         env:
           ARCHIVE_BASE_PATH: ${{ steps.pages.outputs.base_path }}

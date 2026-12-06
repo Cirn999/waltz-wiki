@@ -10,6 +10,8 @@
 
 网站使用 GitHub Pages 免费静态托管，不需要运行个人服务器。推送更新到 `main` 后，GitHub Actions 会自动校验、构建并发布；也可在 Actions 中手动运行 `Publish archive to GitHub Pages`。只有 `dist/client` 静态网页会部署，不包含 APK、原始游戏文件或发布压缩包。
 
+“钢舞姬 → 评分表”提供 PVE／PVP 玩家推荐分档，使用游戏当前名称和共用方形头像，点击头像进入完整档案。宝塔版可通过隐藏维护入口和口令同步全站公共评分；GitHub Pages 不执行 PHP，显示随 Git 提交发布的评分快照。配置与使用方法见 [评分表与宝塔同步](steel-maiden-browser/docs/rating-table.md)。
+
 Pages 专用构建使用 `/waltz-wiki` 路径前缀，并且只调整构建产物里的素材与数据链接，不修改源数据。可本地验证：
 
 ```sh

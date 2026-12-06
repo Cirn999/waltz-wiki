@@ -1,0 +1,993 @@
+{
+  "url": "https://wiki.biligame.com/metalwaltz/钢舞姬评分表",
+  "sourceUpdatedAt": "2026-12-02",
+  "capturedAt": "2026-12-06",
+  "editor": "闲鱼绯红",
+  "revision": "8827",
+  "notice": "★星级仅代表推荐等级，不作为绝对强度评判标准",
+  "tables": [
+    {
+      "mode": "PVE",
+      "tiers": [
+        {
+          "rank": "SS",
+          "label": "强无敌",
+          "range": "95～100",
+          "groups": [
+            [
+              {
+                "name": "麦依芽",
+                "href": "https://wiki.biligame.com/metalwaltz/麦依芽"
+              },
+              {
+                "name": "278工程",
+                "href": "https://wiki.biligame.com/metalwaltz/278工程"
+              },
+              {
+                "name": "IS-7",
+                "href": "https://wiki.biligame.com/metalwaltz/IS-7"
+              },
+              {
+                "name": "米诺陶",
+                "href": "https://wiki.biligame.com/metalwaltz/米诺陶"
+              },
+              {
+                "name": "292工程",
+                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:292%E5%B7%A5%E7%A8%8B%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+              }
+            ],
+            [
+              {
+                "name": "艾丽莎",
+                "href": "https://wiki.biligame.com/metalwaltz/艾丽莎"
+              },
+              {
+                "name": "缪",
+                "href": "https://wiki.biligame.com/metalwaltz/缪"
+              },
+              {
+                "name": "LOSAT",
+                "href": "https://wiki.biligame.com/metalwaltz/LOSAT"
+              },
+              {
+                "name": "AMX-10M ACRA",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-10M ACRA"
+              },
+              {
+                "name": "Pill-Box",
+                "href": "https://wiki.biligame.com/metalwaltz/Pill-Box"
+              },
+              {
+                "name": "ISU-122-2",
+                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:ISU-122-2%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+              }
+            ],
+            [
+              {
+                "name": "300轻型坦克",
+                "href": "https://wiki.biligame.com/metalwaltz/300轻型坦克"
+              },
+              {
+                "name": "FV101蝎式",
+                "href": "https://wiki.biligame.com/metalwaltz/FV101蝎式"
+              },
+              {
+                "name": "AMX-10 TMC-81",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-10_TMC-81"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "S",
+          "label": "常规主力",
+          "range": "85～99",
+          "groups": [
+            [
+              {
+                "name": "195工程",
+                "href": "https://wiki.biligame.com/metalwaltz/195工程"
+              },
+              {
+                "name": "640工程",
+                "href": "https://wiki.biligame.com/metalwaltz/640工程"
+              },
+              {
+                "name": "M1 CATTB",
+                "href": "https://wiki.biligame.com/metalwaltz/M1 CATTB"
+              },
+              {
+                "name": "432工程",
+                "href": "https://wiki.biligame.com/metalwaltz/432工程"
+              },
+              {
+                "name": "Class3俾斯麦",
+                "href": "https://wiki.biligame.com/metalwaltz/Class3俾斯麦"
+              },
+              {
+                "name": "VT-4",
+                "href": "https://wiki.biligame.com/metalwaltz/VT-4"
+              },
+              {
+                "name": "挑战者2",
+                "href": "https://wiki.biligame.com/metalwaltz/挑战者2"
+              },
+              {
+                "name": "BK1970",
+                "href": "https://wiki.biligame.com/metalwaltz/BK1970"
+              },
+              {
+                "name": "LT-432",
+                "href": "https://wiki.biligame.com/metalwaltz/LT-432"
+              },
+              {
+                "name": "T72M1",
+                "href": "https://wiki.biligame.com/metalwaltz/T72M1"
+              },
+              {
+                "name": "BTR-60轮式",
+                "href": "https://wiki.biligame.com/metalwaltz/BTR-60轮式"
+              },
+              {
+                "name": "MBT-70",
+                "href": "https://wiki.biligame.com/metalwaltz/MBT-70"
+              }
+            ],
+            [
+              {
+                "name": "PLZ05",
+                "href": "https://wiki.biligame.com/metalwaltz/PLZ05"
+              },
+              {
+                "name": "83式",
+                "href": "https://wiki.biligame.com/metalwaltz/83式"
+              },
+              {
+                "name": "圣卡洛斯",
+                "href": "https://wiki.biligame.com/metalwaltz/圣卡洛斯"
+              },
+              {
+                "name": "SU-152G",
+                "href": "https://wiki.biligame.com/metalwaltz/SU-152G"
+              },
+              {
+                "name": "T-62M",
+                "href": "https://wiki.biligame.com/metalwaltz/T-62M"
+              },
+              {
+                "name": "YW531H",
+                "href": "https://wiki.biligame.com/metalwaltz/YW531H"
+              },
+              {
+                "name": "WZ303",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ303"
+              },
+              {
+                "name": "柔",
+                "href": "https://wiki.biligame.com/metalwaltz/柔"
+              },
+              {
+                "name": "M109A3GN",
+                "href": "https://wiki.biligame.com/metalwaltz/M109A3GN"
+              },
+              {
+                "name": "BM-24T",
+                "href": "https://wiki.biligame.com/metalwaltz/BM-24T"
+              },
+              {
+                "name": "AMX-10 ALLARM",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-10_ALLARM"
+              }
+            ],
+            [
+              {
+                "name": "WZ131",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ131"
+              },
+              {
+                "name": "K-90",
+                "href": "https://wiki.biligame.com/metalwaltz/K-90"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "A",
+          "label": "略有短板",
+          "range": "80～95",
+          "groups": [
+            [
+              {
+                "name": "SARAH",
+                "href": "https://wiki.biligame.com/metalwaltz/SARAH"
+              },
+              {
+                "name": "Strv 2000",
+                "href": "https://wiki.biligame.com/metalwaltz/Strv_2000"
+              },
+              {
+                "name": "VK3601",
+                "href": "https://wiki.biligame.com/metalwaltz/VK3601"
+              },
+              {
+                "name": "T18E2猎猪犬",
+                "href": "https://wiki.biligame.com/metalwaltz/T18E2猎猪犬"
+              }
+            ],
+            [
+              {
+                "name": "天龙座",
+                "href": "https://wiki.biligame.com/metalwaltz/天龙座"
+              },
+              {
+                "name": "Ro.em ML-20",
+                "href": "https://wiki.biligame.com/metalwaltz/Ro.em_ML-20"
+              },
+              {
+                "name": "M110A2CBS",
+                "href": "https://wiki.biligame.com/metalwaltz/M110A2CBS"
+              },
+              {
+                "name": "M44T",
+                "href": "https://wiki.biligame.com/metalwaltz/M44T"
+              },
+              {
+                "name": "查狄伦155",
+                "href": "https://wiki.biligame.com/metalwaltz/查狄伦155"
+              },
+              {
+                "name": "59-1式自行",
+                "href": "https://wiki.biligame.com/metalwaltz/59-1式自行"
+              },
+              {
+                "name": "VBPA Centauro",
+                "href": "https://wiki.biligame.com/metalwaltz/VBPA_Centauro"
+              },
+              {
+                "name": "NASU NA-140",
+                "href": "https://wiki.biligame.com/metalwaltz/NASU_NA-140"
+              }
+            ],
+            [
+              {
+                "name": "T39",
+                "href": "https://wiki.biligame.com/metalwaltz/T39"
+              },
+              {
+                "name": "迷你埃普西隆",
+                "href": "https://wiki.biligame.com/metalwaltz/迷你埃普西隆"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "B",
+          "label": "特殊用途",
+          "range": "60～95",
+          "groups": [
+            [
+              {
+                "name": "鼠式",
+                "href": "https://wiki.biligame.com/metalwaltz/鼠式"
+              },
+              {
+                "name": "兰布达(礼服)",
+                "href": "https://wiki.biligame.com/metalwaltz/兰布达(礼服)"
+              },
+              {
+                "name": "Xi-ZWEI",
+                "href": "https://wiki.biligame.com/metalwaltz/Xi-ZWEI"
+              },
+              {
+                "name": "豹2K",
+                "href": "https://wiki.biligame.com/metalwaltz/豹2K"
+              }
+            ],
+            [
+              {
+                "name": "野蜂后期型",
+                "href": "https://wiki.biligame.com/metalwaltz/野蜂后期型"
+              },
+              {
+                "name": "BRDM-1",
+                "href": "https://wiki.biligame.com/metalwaltz/BRDM-1"
+              },
+              {
+                "name": "Bofors Sav 12",
+                "href": "https://wiki.biligame.com/metalwaltz/Bofors_Sav_12"
+              },
+              {
+                "name": "62G",
+                "href": "https://wiki.biligame.com/metalwaltz/62G"
+              },
+              {
+                "name": "查狄伦105AM",
+                "href": "https://wiki.biligame.com/metalwaltz/查狄伦105AM"
+              },
+              {
+                "name": "SU-8",
+                "href": "https://wiki.biligame.com/metalwaltz/SU-8"
+              },
+              {
+                "name": "BM-13喀秋莎",
+                "href": "https://wiki.biligame.com/metalwaltz/BM-13喀秋莎"
+              },
+              {
+                "name": "M50昂图斯",
+                "href": "https://wiki.biligame.com/metalwaltz/M50昂图斯"
+              },
+              {
+                "name": "FV4202",
+                "href": "https://wiki.biligame.com/metalwaltz/FV4202"
+              },
+              {
+                "name": "T-54AT-3",
+                "href": "https://wiki.biligame.com/metalwaltz/T-54AT-3"
+              },
+              {
+                "name": "弹链狐",
+                "href": "https://wiki.biligame.com/metalwaltz/弹链狐"
+              },
+              {
+                "name": "KPZ TIII",
+                "href": "https://wiki.biligame.com/metalwaltz/KPZ_TIII"
+              },
+              {
+                "name": "282工程",
+                "href": "https://wiki.biligame.com/metalwaltz/282工程"
+              },
+              {
+                "name": "豹2A4",
+                "href": "https://wiki.biligame.com/metalwaltz/豹2A4"
+              },
+              {
+                "name": "122三液",
+                "href": "https://wiki.biligame.com/metalwaltz/122三液"
+              },
+              {
+                "name": "AMX-32",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-32"
+              },
+              {
+                "name": "T95E6",
+                "href": "https://wiki.biligame.com/metalwaltz/T95E6"
+              },
+              {
+                "name": "10式",
+                "href": "https://wiki.biligame.com/metalwaltz/10式"
+              },
+              {
+                "name": "AS-52",
+                "href": "https://wiki.biligame.com/metalwaltz/AS-52"
+              }
+            ],
+            [
+              {
+                "name": "WZ-211",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ-211"
+              },
+              {
+                "name": "2S9秋牡丹",
+                "href": "https://wiki.biligame.com/metalwaltz/2S9秋牡丹"
+              },
+              {
+                "name": "AMX-10RC",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-10RC"
+              },
+              {
+                "name": "ALVT",
+                "href": "https://wiki.biligame.com/metalwaltz/ALVT"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "C",
+          "label": "有也能用",
+          "range": "70～90",
+          "groups": [
+            [
+              {
+                "name": "WZ-111",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ-111"
+              },
+              {
+                "name": "T55 Enigma",
+                "href": "https://wiki.biligame.com/metalwaltz/T55_Enigma"
+              },
+              {
+                "name": "兰森",
+                "href": "https://wiki.biligame.com/metalwaltz/兰森"
+              },
+              {
+                "name": "伊塔ZWEI",
+                "href": "https://wiki.biligame.com/metalwaltz/伊塔ZWEI"
+              },
+              {
+                "name": "AMX-65T",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-65T"
+              },
+              {
+                "name": "Kranvagn",
+                "href": "https://wiki.biligame.com/metalwaltz/Kranvagn"
+              }
+            ],
+            [
+              {
+                "name": "MOWAG轮式火箭炮",
+                "href": "https://wiki.biligame.com/metalwaltz/MOWAG轮式火箭炮"
+              },
+              {
+                "name": "M-60",
+                "href": "https://wiki.biligame.com/metalwaltz/M-60"
+              },
+              {
+                "name": "AKV-151",
+                "href": "https://wiki.biligame.com/metalwaltz/AKV-151"
+              },
+              {
+                "name": "圣剑",
+                "href": "https://wiki.biligame.com/metalwaltz/圣剑"
+              }
+            ],
+            [
+              {
+                "name": "170工程",
+                "href": "https://wiki.biligame.com/metalwaltz/170工程"
+              },
+              {
+                "name": "阿喀琉斯MK-IIC",
+                "href": "https://wiki.biligame.com/metalwaltz/阿喀琉斯MK-IIC"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "D",
+          "label": "备选项",
+          "range": "60～85",
+          "groups": [
+            [
+              {
+                "name": "A41",
+                "href": "https://wiki.biligame.com/metalwaltz/A41"
+              },
+              {
+                "name": "AMX-50重装型",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-50重装型"
+              },
+              {
+                "name": "244工程",
+                "href": "https://wiki.biligame.com/metalwaltz/244工程"
+              },
+              {
+                "name": "752工程",
+                "href": "https://wiki.biligame.com/metalwaltz/752工程"
+              },
+              {
+                "name": "虎B(105mm)",
+                "href": "https://wiki.biligame.com/metalwaltz/虎B(105mm)"
+              },
+              {
+                "name": "百夫长MK-III",
+                "href": "https://wiki.biligame.com/metalwaltz/百夫长MK-III"
+              },
+              {
+                "name": "虎式E型",
+                "href": "https://wiki.biligame.com/metalwaltz/虎式E型"
+              }
+            ],
+            [
+              {
+                "name": "谢尔曼MAKMAT",
+                "href": "https://wiki.biligame.com/metalwaltz/谢尔曼MAKMAT"
+              },
+              {
+                "name": "T-60-BM-8-24",
+                "href": "https://wiki.biligame.com/metalwaltz/T-60-BM-8-24"
+              },
+              {
+                "name": "BM21冰雹",
+                "href": "https://wiki.biligame.com/metalwaltz/BM21冰雹"
+              },
+              {
+                "name": "PanterIII L-21-E-3",
+                "href": "https://wiki.biligame.com/metalwaltz/PanterIII_L-21-E-3"
+              }
+            ],
+            [
+              {
+                "name": "E-25保时捷型",
+                "href": "https://wiki.biligame.com/metalwaltz/E-25保时捷型"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "E",
+          "label": "观望区",
+          "range": "60～80",
+          "groups": [
+            [
+              {
+                "name": "T-62",
+                "href": "https://wiki.biligame.com/metalwaltz/T-62"
+              },
+              {
+                "name": "豹式F型",
+                "href": "https://wiki.biligame.com/metalwaltz/豹式F型"
+              },
+              {
+                "name": "M60A2",
+                "href": "https://wiki.biligame.com/metalwaltz/M60A2"
+              },
+              {
+                "name": "T-10M",
+                "href": "https://wiki.biligame.com/metalwaltz/T-10M"
+              },
+              {
+                "name": "百夫长MK-III32磅",
+                "href": "https://wiki.biligame.com/metalwaltz/百夫长MK-III32磅"
+              },
+              {
+                "name": "FV4201",
+                "href": "https://wiki.biligame.com/metalwaltz/FV4201"
+              },
+              {
+                "name": "FV4030",
+                "href": "https://wiki.biligame.com/metalwaltz/FV4030"
+              },
+              {
+                "name": "勒克莱尔",
+                "href": "https://wiki.biligame.com/metalwaltz/勒克莱尔"
+              },
+              {
+                "name": "IS-3",
+                "href": "https://wiki.biligame.com/metalwaltz/IS-3"
+              }
+            ],
+            [
+              {
+                "name": "AML-60",
+                "href": "https://wiki.biligame.com/metalwaltz/AML-60"
+              },
+              {
+                "name": "Sd.Kfz.251 Calliope",
+                "href": "https://wiki.biligame.com/metalwaltz/Sd.Kfz.251 Calliope"
+              }
+            ],
+            [
+              {
+                "name": "T24E1",
+                "href": "https://wiki.biligame.com/metalwaltz/T24E1"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "PVP",
+      "tiers": [
+        {
+          "rank": "SS",
+          "label": "强无敌",
+          "range": "95～100",
+          "groups": [
+            [
+              {
+                "name": "278工程",
+                "href": "https://wiki.biligame.com/metalwaltz/278工程"
+              },
+              {
+                "name": "IS-7",
+                "href": "https://wiki.biligame.com/metalwaltz/IS-7"
+              },
+              {
+                "name": "292工程",
+                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:292%E5%B7%A5%E7%A8%8B%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+              }
+            ],
+            [
+              {
+                "name": "艾丽莎",
+                "href": "https://wiki.biligame.com/metalwaltz/艾丽莎"
+              },
+              {
+                "name": "LOSAT",
+                "href": "https://wiki.biligame.com/metalwaltz/LOSAT"
+              },
+              {
+                "name": "缪",
+                "href": "https://wiki.biligame.com/metalwaltz/缪"
+              },
+              {
+                "name": "天龙座",
+                "href": "https://wiki.biligame.com/metalwaltz/天龙座"
+              }
+            ],
+            [
+              {
+                "name": "VT-4",
+                "href": "https://wiki.biligame.com/metalwaltz/VT-4"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "S",
+          "label": "常规主力",
+          "range": "85～99",
+          "groups": [
+            [
+              {
+                "name": "195工程",
+                "href": "https://wiki.biligame.com/metalwaltz/195工程"
+              },
+              {
+                "name": "640工程",
+                "href": "https://wiki.biligame.com/metalwaltz/640工程"
+              },
+              {
+                "name": "M1 CATTB",
+                "href": "https://wiki.biligame.com/metalwaltz/M1 CATTB"
+              },
+              {
+                "name": "米诺陶",
+                "href": "https://wiki.biligame.com/metalwaltz/米诺陶"
+              },
+              {
+                "name": "麦依芽",
+                "href": "https://wiki.biligame.com/metalwaltz/麦依芽"
+              }
+            ],
+            [
+              {
+                "name": "Jagdmarder",
+                "href": "https://wiki.biligame.com/metalwaltz/Jagdmarder"
+              },
+              {
+                "name": "T-54-152",
+                "href": "https://wiki.biligame.com/metalwaltz/T-54-152"
+              },
+              {
+                "name": "122三液",
+                "href": "https://wiki.biligame.com/metalwaltz/122三液"
+              },
+              {
+                "name": "10式",
+                "href": "https://wiki.biligame.com/metalwaltz/10式"
+              },
+              {
+                "name": "ISU-122-2",
+                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:ISU-122-2%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+              }
+            ],
+            [
+              {
+                "name": "300轻型坦克",
+                "href": "https://wiki.biligame.com/metalwaltz/300轻型坦克"
+              },
+              {
+                "name": "LT-432",
+                "href": "https://wiki.biligame.com/metalwaltz/LT-432"
+              },
+              {
+                "name": "WZ131",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ131"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "A",
+          "label": "地形高手",
+          "range": "65～90",
+          "groups": [
+            [
+              {
+                "name": "Class3俾斯麦",
+                "href": "https://wiki.biligame.com/metalwaltz/Class3俾斯麦"
+              }
+            ],
+            [
+              {
+                "name": "普希",
+                "href": "https://wiki.biligame.com/metalwaltz/普希"
+              },
+              {
+                "name": "906工程",
+                "href": "https://wiki.biligame.com/metalwaltz/906工程"
+              },
+              {
+                "name": "豹1宝沃",
+                "href": "https://wiki.biligame.com/metalwaltz/豹1宝沃"
+              },
+              {
+                "name": "Radpanzer 90",
+                "href": "https://wiki.biligame.com/metalwaltz/Radpanzer_90"
+              },
+              {
+                "name": "豹2K",
+                "href": "https://wiki.biligame.com/metalwaltz/豹2K"
+              },
+              {
+                "name": "2B1奥卡",
+                "href": "https://wiki.biligame.com/metalwaltz/2B1奥卡"
+              },
+              {
+                "name": "T-62M",
+                "href": "https://wiki.biligame.com/metalwaltz/T-62M"
+              },
+              {
+                "name": "T95E6",
+                "href": "https://wiki.biligame.com/metalwaltz/T95E6"
+              },
+              {
+                "name": "AS-52",
+                "href": "https://wiki.biligame.com/metalwaltz/AS-52"
+              },
+              {
+                "name": "火神歼击车",
+                "href": "https://wiki.biligame.com/metalwaltz/火神歼击车"
+              },
+              {
+                "name": "450工程",
+                "href": "https://wiki.biligame.com/metalwaltz/450工程"
+              }
+            ],
+            [
+              {
+                "name": "山猫",
+                "href": "https://wiki.biligame.com/metalwaltz/山猫"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "B",
+          "label": "特殊用途",
+          "range": "60～95",
+          "groups": [
+            [
+              {
+                "name": "鼠式",
+                "href": "https://wiki.biligame.com/metalwaltz/鼠式"
+              },
+              {
+                "name": "兰布达(礼服)",
+                "href": "https://wiki.biligame.com/metalwaltz/兰布达(礼服)"
+              }
+            ],
+            [
+              {
+                "name": "VBPA Centauro",
+                "href": "https://wiki.biligame.com/metalwaltz/VBPA_Centauro"
+              },
+              {
+                "name": "775工程",
+                "href": "https://wiki.biligame.com/metalwaltz/775工程"
+              },
+              {
+                "name": "斯柯达FH-305",
+                "href": "https://wiki.biligame.com/metalwaltz/斯柯达FH-305"
+              },
+              {
+                "name": "WZ-522",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ-522"
+              },
+              {
+                "name": "1200工程",
+                "href": "https://wiki.biligame.com/metalwaltz/1200工程"
+              },
+              {
+                "name": "112工程",
+                "href": "https://wiki.biligame.com/metalwaltz/112工程"
+              },
+              {
+                "name": "AFP-3",
+                "href": "https://wiki.biligame.com/metalwaltz/AFP-3"
+              },
+              {
+                "name": "SKOT-2AM",
+                "href": "https://wiki.biligame.com/metalwaltz/SKOT-2AM"
+              },
+              {
+                "name": "欧米伽",
+                "href": "https://wiki.biligame.com/metalwaltz/欧米伽"
+              }
+            ],
+            [
+              {
+                "name": "WZ-211",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ-211"
+              },
+              {
+                "name": "2S9秋牡丹",
+                "href": "https://wiki.biligame.com/metalwaltz/2S9秋牡丹"
+              },
+              {
+                "name": "AMX-10RC",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-10RC"
+              },
+              {
+                "name": "ALVT",
+                "href": "https://wiki.biligame.com/metalwaltz/ALVT"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "C",
+          "label": "有也能用",
+          "range": "70～90",
+          "groups": [
+            [
+              {
+                "name": "BK1970",
+                "href": "https://wiki.biligame.com/metalwaltz/BK1970"
+              },
+              {
+                "name": "T55 Enigma",
+                "href": "https://wiki.biligame.com/metalwaltz/T55_Enigma"
+              }
+            ],
+            [
+              {
+                "name": "弹链狐",
+                "href": "https://wiki.biligame.com/metalwaltz/弹链狐"
+              },
+              {
+                "name": "KPZ TIII",
+                "href": "https://wiki.biligame.com/metalwaltz/KPZ_TIII"
+              },
+              {
+                "name": "782工程",
+                "href": "https://wiki.biligame.com/metalwaltz/782工程"
+              },
+              {
+                "name": "SARAH",
+                "href": "https://wiki.biligame.com/metalwaltz/SARAH"
+              },
+              {
+                "name": "UDES-XX20",
+                "href": "https://wiki.biligame.com/metalwaltz/UDES-XX20"
+              },
+              {
+                "name": "SFGP",
+                "href": "https://wiki.biligame.com/metalwaltz/SFGP"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "rank": "D",
+          "label": "备选项",
+          "range": "60～85",
+          "groups": [
+            [
+              {
+                "name": "挑战者2",
+                "href": "https://wiki.biligame.com/metalwaltz/挑战者2"
+              },
+              {
+                "name": "BTR-60轮式",
+                "href": "https://wiki.biligame.com/metalwaltz/BTR-60轮式"
+              },
+              {
+                "name": "MBT-70",
+                "href": "https://wiki.biligame.com/metalwaltz/MBT-70"
+              }
+            ],
+            [
+              {
+                "name": "261-2工程",
+                "href": "https://wiki.biligame.com/metalwaltz/261-2工程"
+              },
+              {
+                "name": "Bofors Sav 12",
+                "href": "https://wiki.biligame.com/metalwaltz/Bofors_Sav_12"
+              },
+              {
+                "name": "Pill-Box",
+                "href": "https://wiki.biligame.com/metalwaltz/Pill-Box"
+              },
+              {
+                "name": "Strv 2000",
+                "href": "https://wiki.biligame.com/metalwaltz/Strv_2000"
+              },
+              {
+                "name": "涅墨西斯",
+                "href": "https://wiki.biligame.com/metalwaltz/涅墨西斯"
+              },
+              {
+                "name": "豹1(奥托)",
+                "href": "https://wiki.biligame.com/metalwaltz/豹1(奥托)"
+              }
+            ],
+            [
+              {
+                "name": "AMX-65T",
+                "href": "https://wiki.biligame.com/metalwaltz/AMX-65T"
+              }
+            ]
+          ]
+        },
+        {
+          "rank": "E",
+          "label": "观望区",
+          "range": "60～80",
+          "groups": [
+            [
+              {
+                "name": "T72M1",
+                "href": "https://wiki.biligame.com/metalwaltz/T72M1"
+              },
+              {
+                "name": "WZ-111",
+                "href": "https://wiki.biligame.com/metalwaltz/WZ-111"
+              },
+              {
+                "name": "752工程",
+                "href": "https://wiki.biligame.com/metalwaltz/752工程"
+              },
+              {
+                "name": "FV4030",
+                "href": "https://wiki.biligame.com/metalwaltz/FV4030"
+              },
+              {
+                "name": "勒克莱尔",
+                "href": "https://wiki.biligame.com/metalwaltz/勒克莱尔"
+              }
+            ],
+            [
+              {
+                "name": "Bofors Tornvagn",
+                "href": "https://wiki.biligame.com/metalwaltz/Bofors_Tornvagn"
+              },
+              {
+                "name": "432工程",
+                "href": "https://wiki.biligame.com/metalwaltz/432工程"
+              },
+              {
+                "name": "T-54AT-3",
+                "href": "https://wiki.biligame.com/metalwaltz/T-54AT-3"
+              },
+              {
+                "name": "A41",
+                "href": "https://wiki.biligame.com/metalwaltz/A41"
+              },
+              {
+                "name": "查狄伦155",
+                "href": "https://wiki.biligame.com/metalwaltz/查狄伦155"
+              },
+              {
+                "name": "柔",
+                "href": "https://wiki.biligame.com/metalwaltz/柔"
+              },
+              {
+                "name": "M110A2CBS",
+                "href": "https://wiki.biligame.com/metalwaltz/M110A2CBS"
+              },
+              {
+                "name": "迫击虎",
+                "href": "https://wiki.biligame.com/metalwaltz/迫击虎"
+              }
+            ],
+            [
+              {
+                "name": "E-25保时捷型",
+                "href": "https://wiki.biligame.com/metalwaltz/E-25保时捷型"
+              },
+              {
+                "name": "62G",
+                "href": "https://wiki.biligame.com/metalwaltz/62G"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

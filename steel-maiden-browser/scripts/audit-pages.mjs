@@ -68,6 +68,14 @@ try {
   await page.locator(".atlas-entry .table-game-avatar").first().click();
   await page.locator(".detail-modal").waitFor();
   await page.locator(".detail-modal").getByRole("button", { name: "关闭", exact: true }).click();
+  await section("钢舞姬", "评分表", ".rating-archive");
+  assert.equal(await page.locator(".rating-member").count(), 116);
+  assert.equal(await page.locator(".rating-maintenance").count(), 0);
+  await page.getByRole("button", { name: "查看 718工程 详情", exact: true }).click();
+  await page.getByRole("dialog", { name: "718工程 详细档案", exact: true }).waitFor();
+  await page.locator(".detail-modal").getByRole("button", { name: "关闭", exact: true }).click();
+  await page.getByRole("button", { name: /PVP/ }).click();
+  assert.equal(await page.locator(".rating-member").count(), 82);
   for (const args of [
     ["钢舞姬", "研发配方", ".research-archive"],
     ["钢舞姬", "研发路线", ".research-graph-archive, .research-chain-mode .chain-archive"],

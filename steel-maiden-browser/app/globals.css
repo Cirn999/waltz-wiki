@@ -1266,3 +1266,9 @@ footer { display: flex; justify-content: space-between; gap: 20px; width: min(15
   .filter-final-row { grid-template-columns: minmax(0, 1fr); }
   .filter-final-row > .implementation-filter-row { border-left: 0; border-top: 1px solid rgba(31,57,42,.1); }
 }
+
+.site-footer { flex-wrap: wrap; }
+.site-footer .site-registration { flex: 0 0 100%; width: 100%; text-align: center; }
+.site-registration a { color: inherit; font-size: 12px; text-decoration: none; }
+.site-registration a:hover { color: #405b46; text-decoration: underline; }
+.site-registration a:focus-visible { outline: 2px solid #608c30; outline-offset: 4px; }

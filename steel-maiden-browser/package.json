@@ -150,6 +150,7 @@
     "prepare:table-portraits": "node scripts/prepare-table-portraits.mjs",
     "verify:table-portraits": "node scripts/verify-table-portraits.mjs",
     "verify:implementation": "node scripts/verify-implementation.mjs",
+    "verify:rating-table": "node scripts/verify-rating-table.mjs",
     "audit:implementation": "node scripts/audit-implementation-ui.mjs",
     "prepare:base": "python -B -X utf8 ../analysis_apk/tools/build_base_catalog.py",
     "verify:base": "python -B -X utf8 ../analysis_apk/tools/build_base_catalog.py --check && node scripts/verify-base.mjs",
