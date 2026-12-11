@@ -30,7 +30,7 @@ const maidenGroup = page.locator(".primary-nav-group").filter({ has: page.getByR
 await maidenGroup.locator(".primary-nav-trigger").hover();
 await maidenGroup.locator(".primary-nav-menu").waitFor();
 const maidenItems = await maidenGroup.locator(".primary-nav-menu b").allTextContents();
-assert.deepEqual(maidenItems, ["卡牌图鉴", "属性表", "研发配方", "研发路线", "评分表"]);
+assert.deepEqual(maidenItems, ["卡牌图鉴", "属性表", "研发配方", "研发路线", "评分表", "狩猎任务"]);
 assert.deepEqual(await page.locator(".primary-nav-trigger > span").allTextContents(), ["钢舞姬", "手册", "关卡", "攻略链接"]);
 await maidenGroup.getByRole("menuitem", { name: /卡牌图鉴/ }).click();
 await page.locator(".cards-archive.archive-visible").waitFor();
@@ -57,6 +57,15 @@ assert.equal(await page.locator(".rating-member").count(), 116);
 await page.getByRole("button", { name: "查看 718工程 详情", exact: true }).click();
 await page.getByRole("heading", { name: "钢舞姬详细信息", exact: true }).waitFor();
 await page.getByRole("button", { name: "关闭", exact: true }).click();
+
+await openSection("钢舞姬", "狩猎任务");
+await page.locator(".hunt-lineups").waitFor();
+assert.equal(await page.locator("#hunt-panel-five .hunt-team").count(), 5);
+assert.equal(await page.locator("#hunt-panel-five .hunt-result strong").innerText(), "197");
+await page.locator("#hunt-tab-four").click();
+await page.locator("#hunt-panel-four").waitFor({ state: "visible" });
+assert.equal(await page.locator("#hunt-panel-four .hunt-team").count(), 4);
+assert.equal(await page.locator("#hunt-panel-four .hunt-result strong").innerText(), "203");
 
 const manualItems = await page.locator("#manual-section-menu b").allTextContents();
 assert.deepEqual(manualItems, ["装备", "科技", "任务", "道具", "地形", "根据地"]);

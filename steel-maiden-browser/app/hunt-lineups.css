@@ -1,0 +1,67 @@
+
+.hunt-lineups,.hunt-lineups *{box-sizing:border-box}
+.hunt-lineups{display:flex;flex-direction:column;width:min(1560px,calc(100% - 48px));height:calc(100dvh - 78px);min-height:0;margin:0 auto;padding:12px 0;color:#263c2d;font-family:"Microsoft YaHei","Noto Sans SC",sans-serif}
+.hunt-toolbar{display:flex;align-items:center;justify-content:space-between;flex:none;gap:20px;min-height:40px;margin-bottom:10px}
+.hunt-page-title{display:flex;align-items:baseline;gap:14px}
+.hunt-lineups h1{margin:0;font-size:24px;line-height:1.3;font-weight:800}
+.hunt-subtitle{font-size:12px;color:#73816c;white-space:nowrap}
+.hunt-switch{display:flex;gap:4px;padding:3px;border:1px solid #d0dabc;border-radius:10px;background:#e0e7d4}
+.hunt-switch button{appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;min-height:32px;padding:6px 16px;border:0;border-radius:7px;background:transparent;color:#758461;font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer}
+.hunt-switch button span{font:700 12px Arial,sans-serif;color:#8c997b}
+.hunt-switch button[aria-selected=true]{background:#fffef9;color:#334f26;box-shadow:0 1px 4px #344d2812}
+.hunt-switch button[aria-selected=true] span{color:#64823d}
+.hunt-switch button:focus-visible{outline:2px solid #62813e;outline-offset:2px}
+.hunt-panel{display:flex;flex:1;flex-direction:column;min-height:0}
+.hunt-panel[hidden]{display:none}
+.hunt-summary{display:flex;flex:none;align-items:center;justify-content:space-between;gap:16px;min-height:38px;margin-bottom:8px;padding:5px 12px;border:1px solid #d4dec5;border-radius:9px;background:#fffef9}
+.hunt-formula{display:flex;align-items:center;gap:14px}
+.hunt-part{display:flex;align-items:baseline;gap:6px}
+.hunt-part span{font-size:13px;color:#7c896d}
+.hunt-part strong{font:800 18px/1.2 Arial,sans-serif}
+.hunt-plus{font-size:16px;color:#a5b097}
+.hunt-result{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.hunt-result span{font-size:12px;color:#758562}
+.hunt-result strong{font:900 26px/1 Arial,sans-serif;color:#49712d}
+.hunt-result b{font-size:13px;color:#49712d}
+.hunt-teams{display:grid;flex:1;min-height:0;max-height:calc(var(--hunt-row-count)*140px + (var(--hunt-row-count) - 1)*8px);grid-template-rows:repeat(var(--hunt-row-count),minmax(0,1fr));gap:8px}
+.hunt-team{container-type:size;display:grid;grid-template-columns:180px minmax(0,1fr) 200px;align-items:center;gap:12px;min-height:0;padding:4px 12px;border:1px solid #d2dcc7;border-radius:10px;background:#fffef9}
+.hunt-team-top{padding-bottom:3px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-width:0}
+.hunt-team-title{display:flex;align-items:center;gap:8px}
+.hunt-number{display:grid;flex:none;place-items:center;width:23px;height:25px;border-radius:6px;background:#e5ecd8;color:#5d783e;font:800 16px Arial,sans-serif}
+.hunt-lineups h2{white-space:nowrap;margin:0;font-size:16px;line-height:1.4;font-weight:800}
+.hunt-team-score{display:flex;align-items:baseline;gap:9px}
+.hunt-team-score>strong{font:900 21px/1.2 Arial,sans-serif;color:#6c8d3b}
+.hunt-running{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.hunt-running span,.hunt-running small{font-size:11px;color:#89967b}
+.hunt-running b{font:800 14px Arial,sans-serif;color:#425c35}
+.hunt-members{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:8px;min-width:0;min-height:0}
+.hunt-member{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.hunt-lineups .table-avatar.table-game-avatar{flex:none;width:min(100px,calc(100cqh - 30px),100%);height:auto;aspect-ratio:1;margin:0 auto 4px}
+.hunt-lineups .table-game-avatar .table-portrait-cost{font-size:clamp(10px,13cqh,16px)}
+.hunt-member-name{width:100%;height:26px;min-height:26px;font-size:11px;font-weight:600;line-height:13px;overflow-wrap:anywhere}
+.hunt-tasks{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:4px;min-width:0;padding-left:10px;border-left:1px solid #e3e9dc}
+.hunt-task{display:flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid #dbe4cd;border-radius:5px;background:#f2f5e9;color:#5a7148;font-size:12px;line-height:1.25;white-space:nowrap}
+.hunt-task b{font:800 13px/1.2 Arial,sans-serif;color:#6d8b38}
+@media(max-width:1200px) and (min-width:761px){
+.hunt-team{grid-template-columns:164px minmax(0,1fr) 174px;gap:10px;padding-inline:10px}
+.hunt-lineups h2{font-size:14px}.hunt-team-title{gap:6px}.hunt-team-score{gap:6px}.hunt-team-score>strong{font-size:19px}
+.hunt-running span,.hunt-running small{font-size:10px}.hunt-running b{font-size:13px}.hunt-tasks{padding-left:8px}
+}
+@media(max-width:760px){
+.hunt-lineups{width:calc(100% - 24px);height:auto;padding:14px 0 20px}
+.hunt-toolbar{flex-wrap:wrap;gap:10px;margin-bottom:10px}.hunt-page-title{gap:10px}.hunt-lineups h1{font-size:22px}
+.hunt-switch{width:100%}.hunt-switch button{flex:1;padding-inline:10px}
+.hunt-panel{display:block}.hunt-summary{gap:10px;padding:7px 9px;margin-bottom:10px}
+.hunt-formula{gap:8px}.hunt-part{gap:4px}.hunt-part span{font-size:12px}.hunt-part strong{font-size:17px}.hunt-result span{display:none}
+.hunt-result strong{font-size:23px}.hunt-result b{font-size:12px}
+.hunt-teams{display:grid;max-height:none;grid-template-rows:none;grid-auto-rows:auto;gap:10px}
+.hunt-team{container-type:normal;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+.hunt-team-top{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}.hunt-lineups h2{font-size:15px}
+.hunt-team-score{gap:6px}.hunt-team-score>strong{font-size:20px}.hunt-running span,.hunt-running small{font-size:10px}.hunt-running b{font-size:13px}
+.hunt-members{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}
+.hunt-lineups .table-avatar.table-game-avatar{width:min(100px,100%);margin-bottom:5px}
+.hunt-lineups .table-game-avatar .table-portrait-cost{font-size:15px}
+.hunt-member-name{height:auto;min-height:30px;font-size:12px;line-height:15px}
+.hunt-tasks{padding:9px 0 0;border-left:0;border-top:1px solid #e3e9dc;gap:5px}
+}
+@media print{.hunt-switch{display:none}.hunt-lineups{height:auto;width:100%;padding:0}.hunt-teams{max-height:none;grid-auto-rows:140px;grid-template-rows:none}.hunt-team{break-inside:avoid}}

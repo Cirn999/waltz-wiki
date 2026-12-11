@@ -34,6 +34,8 @@ import { createManualGraph, type ManualGraph } from "./researchManualGraph";
 import ArchiveSearch from "./ArchiveSearch";
 import CardAtlas, { type CardAtlasMode, type CardAtlasSkinMode } from "./CardAtlas";
 import RatingTable from "./RatingTable";
+import HuntLineups from "./HuntLineups";
+import "./technology-tree.css";
 import { createAtlasTeamWorkspace, updateAtlasTeam } from "./atlasTeamState";
 import TableAmmunition from "./TableAmmunition";
 import type { ChartKind } from "./attributeChartMath";
@@ -2355,9 +2357,8 @@ function TechnologyPage({ data, attributeIcons, maidens, onOpenMaiden }: { data:
     const options = category === "主炮" ? maiden.ammunition : category === "防护" ? maiden.armorOptions : category === "车体" ? maiden.bodyOptions : maiden.engineOptions;
     return options.some((option) => option.id === detail.craftId);
   }).sort((left, right) => left.id - right.id);
-  const maxY = Math.max(400, ...((block?.nodes ?? []).map((node) => node.y)));
-  const treeHeight = Math.max(570, maxY * .98 + 180);
-  const point = (x: number, y: number) => ({ x: 80 + (x / 500) * 840, y: 72 + (400 - y) * .92 });
+  // Native CityUI grid: six 126px columns, 530px high, with 82px node frames.
+  const point = (x: number, y: number) => ({ x: 63 + x * 1.26, y: 530 - (530 / 6 - 8 + y * 530 / 600) });
   const changeCategory = (value: string) => {
     const next = data.categories.find((item) => item.name === value);
     setCategory(value); setSecondary(next?.secondary[0] ?? ""); setSelectedTag(null); setDetailTag(null);
@@ -2369,6 +2370,7 @@ function TechnologyPage({ data, attributeIcons, maidens, onOpenMaiden }: { data:
 
   return <section className="archive-section technology-archive">
     <div className="table-toolbar technology-heading"><div><p className="eyebrow">GLOBAL TECHNOLOGY ARCHIVE</p><h2>科技</h2></div><p>节点位置、前置连线、科技特性与各级成长均来自客户端配置；点选节点可追溯全部前置，再次点击查看详情。</p></div>
+    <div className="technology-workspace-scroll"><div className="technology-workspace">
     <div className="technology-selector">
       <aside className="technology-primary-tabs">{data.categories.map((item, index) => <button key={item.name} className={category === item.name ? "active" : ""} onClick={() => changeCategory(item.name)}><i>{String(index + 1).padStart(2, "0")}</i><span>{item.name}</span></button>)}</aside>
       <div className="technology-secondary-panel">
@@ -2377,23 +2379,23 @@ function TechnologyPage({ data, attributeIcons, maidens, onOpenMaiden }: { data:
       </div>
     </div>
 
-    {block && <>
-      <div className="technology-tree-card">
+    {block && <div className="technology-tree-card">
         <header className="technology-tree-header"><div>{block.icon && <img src={block.icon} alt="" />}<span><small>{category} / {currentSecondary}</small><strong>{block.title}</strong></span></div><div className="technology-generation-tabs" aria-label="科技期数">{[1, 2, 3].map((value) => <button key={value} className={generation === value ? "active" : ""} onClick={() => { setGeneration(value); setSelectedTag(null); setDetailTag(null); }} title={`${value}期`}><img src={["/art/rarities/kpsj-031.webp", "/art/rarities/kpsj-033.webp", "/art/rarities/kpsj-030.webp"][value - 1]} alt={`${value}期`} /></button>)}</div></header>
-        {block.nodes.length ? <div className="technology-tree-scroll"><div className="technology-tree" style={{ minWidth: 1000, height: treeHeight }}>
-          <svg viewBox={`0 0 1000 ${treeHeight}`} preserveAspectRatio="none" aria-hidden="true"><defs><marker id="technology-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" /></marker><marker id="technology-arrow-active" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#d3f45d" /></marker></defs>{[false, true].map((active) => <g key={String(active)} data-technology-lines={active ? "active" : "base"}>{treeLines.filter((line) => !active || (activeTags.has(line.from) && activeTags.has(line.to))).map((line, index) => {
-            const d = line.points.map((entry, pointIndex) => { const p = point(entry.x, entry.y); return `${pointIndex ? "L" : "M"} ${p.x} ${p.y}`; }).join(" ");
+        {block.nodes.length ? <div className="technology-tree-scroll"><div className="technology-tree">
+          <div className="technology-grid-columns" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((column) => <div key={column} style={{ backgroundImage: `url(/art/technology-ui/kpsj-0${column % 2 ? "38" : "37"}.png)` }} />)}</div>
+          <svg viewBox="0 0 756 530" aria-hidden="true"><defs><marker id="technology-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="7" refX="8" refY="3.5" orient="auto"><image href="/art/technology-ui/kj-004.png" width="8" height="7" /></marker><marker id="technology-arrow-active" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" /></marker></defs>{[false, true].map((active) => <g key={String(active)} data-technology-lines={active ? "active" : "base"}>{treeLines.filter((line) => !active || (activeTags.has(line.from) && activeTags.has(line.to))).map((line, index) => {
+            const d = line.points.map((entry, pointIndex) => { const p = point(entry.x, entry.y); if (pointIndex === 0) p.x += 41; if (pointIndex === line.points.length - 1) p.x -= 41; return `${pointIndex ? "L" : "M"} ${p.x} ${p.y}`; }).join(" ");
             return <path key={`${line.from}-${line.to}-${index}`} data-line-from={line.from} data-line-to={line.to} className={active ? "active" : ""} d={d} markerEnd={active ? "url(#technology-arrow-active)" : "url(#technology-arrow)"} />;
           })}</g>)}</svg>
-          {block.nodes.map((node) => { const p = point(node.x, node.y); const active = activeTags.has(node.tag); return <button key={node.tag} data-technology-tag={node.tag} className={`technology-node ${active ? "active" : ""} ${selectedTag === node.tag ? "selected" : ""}`} style={{ left: `${p.x / 10}%`, top: p.y }} onClick={() => { if (selectedTag === node.tag) setDetailTag(node.tag); else setSelectedTag(node.tag); }} title={selectedTag === node.tag ? `再次点击查看 ${node.name}` : `点亮 ${node.name} 及其前置科技`}>
-            <span>{nodeImage(node) ? <img src={nodeImage(node)} alt="" /> : <b>{node.name.slice(0, 2)}</b>}</span><strong>{node.name}</strong>
+          {block.nodes.map((node) => { const p = point(node.x, node.y); const active = activeTags.has(node.tag); return <button key={node.tag} data-technology-tag={node.tag} className={`technology-node ${active ? "active" : ""} ${selectedTag === node.tag ? "selected" : ""}`} style={{ left: p.x, top: p.y }} aria-pressed={selectedTag === node.tag} onClick={() => { if (selectedTag === node.tag) setDetailTag(node.tag); else setSelectedTag(node.tag); }} title={selectedTag === node.tag ? `再次点击查看 ${node.name}` : `点亮 ${node.name} 及其前置科技`}>
+            <span className="technology-node-frame">{nodeImage(node) ? <img className="technology-node-art" src={nodeImage(node)} alt="" /> : <b>{node.name.slice(0, 2)}</b>}<span className="technology-node-traits">{node.traits.slice(0, 3).map((trait, index) => <img key={index} src={trait.image || `/art/technology/${trait.iconCode}.webp`} alt="" />)}</span><img className="technology-node-rank" src={`/art/technology-ui/kj-0${30 + generation}.png`} alt="" /></span><strong>{node.name}</strong>
           </button>; })}
-          <div className="technology-stage-axis"><b>阶级等级</b>{[1, 2, 3, 4, 5, 6].map((value, index) => <span key={value} style={{ left: `${(80 + index * 168) / 10}%` }}>{value}</span>)}</div>
+          <div className="technology-stage-axis" aria-label="阶级等级">{[1, 2, 3, 4, 5, 6].map((value) => <span key={value}>{value}</span>)}</div>
         </div></div> : <div className="technology-empty-tree" aria-hidden="true" />}
-      </div>
+      </div>}
+    </div></div>
 
-      <div className="technology-growth-card"><header><div><small>LEVEL 01—16</small><h3>{block.title} · 各级属性与研究消耗</h3></div><span>本级与期内累计</span></header><div className="technology-level-table-wrap"><table><thead><tr><th>等级</th>{levelPropertyColumns.map((column) => <th key={column.propertyId}>{column.name}</th>)}<th>指挥官等级</th><th>研究该级消耗</th><th>累计消耗（1级至当前）</th></tr></thead><tbody>{block.levels.map((row) => <tr key={row.level}><th>{row.level}</th>{levelPropertyColumns.map((column) => { const attribute = row.attributes.find((item) => item.propertyId === column.propertyId); return <td key={column.propertyId}>{attribute ? percent(attribute.value) : "—"}</td>; })}<td className="technology-commander-level">{row.commanderLevel ?? "—"}</td><td className="technology-material-cell">{materialList(row.cost)}</td><td className="technology-material-cell">{materialList(row.cumulativeCost)}</td></tr>)}</tbody></table></div></div>
-    </>}
+    {block && <div className="technology-growth-card"><header><div><small>LEVEL 01—16</small><h3>{block.title} · 各级属性与研究消耗</h3></div><span>本级与期内累计</span></header><div className="technology-level-table-wrap"><table><thead><tr><th>等级</th>{levelPropertyColumns.map((column) => <th key={column.propertyId}>{column.name}</th>)}<th>指挥官等级</th><th>研究该级消耗</th><th>累计消耗（1级至当前）</th></tr></thead><tbody>{block.levels.map((row) => <tr key={row.level}><th>{row.level}</th>{levelPropertyColumns.map((column) => { const attribute = row.attributes.find((item) => item.propertyId === column.propertyId); return <td key={column.propertyId}>{attribute ? percent(attribute.value) : "—"}</td>; })}<td className="technology-commander-level">{row.commanderLevel ?? "—"}</td><td className="technology-material-cell">{materialList(row.cost)}</td><td className="technology-material-cell">{materialList(row.cumulativeCost)}</td></tr>)}</tbody></table></div></div>}
 
     {detail && createPortal(<div className="modal-backdrop technology-detail-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setDetailTag(null)}><article className="technology-detail-dialog" role="dialog" aria-modal="true" aria-label={`${detail.name} 科技详情`}><button className="modal-close" onClick={() => setDetailTag(null)}>×</button><header><span className="technology-detail-icon">{nodeImage(detail) ? <img src={nodeImage(detail)} alt="" /> : <b>{detail.name.slice(0, 2)}</b>}</span><div><small>{block.title} · #{detail.craftId || detail.tag}</small><h2>{detail.name}</h2></div>{category === "主炮" && <AmmoEfficiency value={detail.efficiency} />}</header>
       <section><h3>属性值</h3><div className="technology-detail-stats">{detailStats.length ? detailStats.map((stat) => <span key={`${stat.key}-${stat.effectType}`}>{attributeIcons[stat.key] && <img src={attributeIcons[stat.key]} alt="" />}<small>{stat.key}</small><strong>{number(stat.value)}</strong></span>) : <p>该科技节点未关联可装备卡片的独立面板数值。</p>}</div></section>
@@ -2438,7 +2440,7 @@ export default function Home() {
   const [sortKey, setSortKey] = useState<SortKey>("power");
   const [descending, setDescending] = useState(true);
   const [selectedTalentSort, setSelectedTalentSort] = useState("");
-  const [viewMode, setViewMode] = useState<"table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories">("cards");
+  const [viewMode, setViewMode] = useState<"table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories" | "hunt">("cards");
   const [cardAtlasMode, setCardAtlasMode] = useState<CardAtlasMode>("avatars");
   const [atlasTeamWorkspace, setAtlasTeamWorkspace] = useState(createAtlasTeamWorkspace);
   const [cardAtlasSkinMode, setCardAtlasSkinMode] = useState<CardAtlasSkinMode>("merged");
@@ -2604,7 +2606,7 @@ export default function Home() {
     setViewMode("research");
     setTimeout(() => document.querySelector(".research-archive")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   }
-  function openView(mode: "table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories") {
+  function openView(mode: "table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories" | "hunt") {
     setViewMode(mode);
     if (mode === "cards") setCardAtlasMode("avatars");
     setNavOpen(null);
@@ -2619,13 +2621,14 @@ export default function Home() {
       <a className="brand" href="#top" aria-label="钢舞姬战术档案库"><span className="brand-mark">W</span><span><small>STEEL MAIDEN ARCHIVE</small><strong>钢舞姬战术档案库</strong></span></a>
       <nav className="primary-navigation" aria-label="主要栏目">
         <div className="primary-nav-group" data-open={navOpen === "maidens"} onMouseEnter={() => setNavOpen("maidens")} onMouseLeave={() => setNavOpen((current) => current === "maidens" ? null : current)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setNavOpen((current) => current === "maidens" ? null : current); }}>
-          <button className={`primary-nav-trigger ${viewMode === "table" || viewMode === "cards" || viewMode === "ratings" || viewMode === "research" || viewMode === "researchGraph" ? "active" : ""}`} type="button" aria-haspopup="menu" aria-controls="maiden-section-menu" aria-expanded={navOpen === "maidens"} onFocus={() => setNavOpen("maidens")} onClick={() => setNavOpen("maidens")}><span>钢舞姬</span><i aria-hidden="true">⌄</i></button>
+          <button className={`primary-nav-trigger ${viewMode === "table" || viewMode === "cards" || viewMode === "ratings" || viewMode === "research" || viewMode === "researchGraph" || viewMode === "hunt" ? "active" : ""}`} type="button" aria-haspopup="menu" aria-controls="maiden-section-menu" aria-expanded={navOpen === "maidens"} onFocus={() => setNavOpen("maidens")} onClick={() => setNavOpen("maidens")}><span>钢舞姬</span><i aria-hidden="true">⌄</i></button>
           <div className="primary-nav-menu" id="maiden-section-menu" role="menu" aria-label="钢舞姬">
             <button className={viewMode === "cards" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("cards")}><span><b>卡牌图鉴</b><small>卡面与头像集卡册，点击查看档案</small></span><i>01</i></button>
             <button className={viewMode === "table" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("table")}><span><b>属性表</b><small>全量属性、筛选、排序与对比</small></span><i>02</i></button>
             <button className={viewMode === "research" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("research")}><span><b>研发配方</b><small>查看研发条件、资源与上下级</small></span><i>03</i></button>
             <button className={viewMode === "researchGraph" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("researchGraph")}><span><b>研发路线</b><small>纵览完整研发网络与分支</small></span><i>04</i></button>
             <button className={viewMode === "ratings" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("ratings")}><span><b>评分表</b><small>PVE、PVP 推荐等级与角色档案</small></span><i>05</i></button>
+            <button className={viewMode === "hunt" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("hunt")}><span><b>狩猎任务</b><small>特许积分方案与多任务配队</small></span><i>06</i></button>
           </div>
         </div>
         <div className="primary-nav-group" data-open={navOpen === "manual"} onMouseEnter={() => setNavOpen("manual")} onMouseLeave={() => setNavOpen((current) => current === "manual" ? null : current)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setNavOpen((current) => current === "manual" ? null : current); }}>
@@ -2690,6 +2693,7 @@ export default function Home() {
 
     {viewMode === "cards" && <CardAtlas rows={rows} pinnedIds={pinnedIds} allRows={dataset.rows} teamWorkspace={atlasTeamWorkspace} onTeamAction={(action) => setAtlasTeamWorkspace((current) => updateAtlasTeam(current, action))} mode={cardAtlasMode} skinMode={cardAtlasSkinMode} limit={limit} selectedTalents={filters.talents} onOpen={setDetailId} onLoadMore={(displayed) => setLimit((value) => Math.max(value, displayed) + 48)} onResetFilters={clearConditions} hasFilters={hasRegularConditions} />}
     {viewMode === "ratings" && <RatingTable maidens={dataset.rows} onOpenMaiden={setDetailId} />}
+    {viewMode === "hunt" && <HuntLineups maidens={dataset.rows} />}
 
     {viewMode === "research" && researchData && <ResearchWorkspace key={`research:${researchFocusId ?? "default"}`} data={researchData} maidens={dataset.rows} mode="research" focusId={researchFocusId} onOpenResearch={openResearchTree} manualHistory={manualResearchHistory} onManualHistoryChange={setManualResearchHistory} routeMode={researchRouteMode} onRouteModeChange={setResearchRouteMode} />}
     {viewMode === "researchGraph" && researchData && <ResearchWorkspace key="researchGraph" data={researchData} maidens={dataset.rows} mode="researchGraph" focusId={null} onOpenResearch={openResearchTree} manualHistory={manualResearchHistory} onManualHistoryChange={setManualResearchHistory} routeMode={researchRouteMode} onRouteModeChange={setResearchRouteMode} />}

@@ -15,7 +15,8 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(process.argv[2] || "http://localhost:3100", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "科技", exact: true }).click();
+  await page.getByRole("button", { name: "手册", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^科技/ }).click();
   const openBlock = async (id) => {
     const block = data.blocks.find((block) => block.id === id);
     await page.locator(".technology-primary-tabs button").filter({ hasText: block.category }).click();
@@ -57,8 +58,9 @@ try {
   };
   const rockets = await openBlock("火箭弹-3");
   const selectedLines = await verifySelection(rockets, 15583);
-  assert.equal(selectedLines.find((line) => line.active && line.from === 15573 && line.to === 15578).d, "M 416 348 L 500 348 L 500 440 L 584 440");
-  assert.equal(selectedLines.find((line) => line.active && line.from === 15578 && line.to === 15583).d, "M 584 440 L 668 440 L 668 348 L 752 348");
+  const coordinates = (from, to) => selectedLines.find((line) => line.active && line.from === from && line.to === to).d.match(/-?\d+(?:\.\d+)?/g).map((value) => Math.round(Number(value) * 1000) / 1000);
+  assert.deepEqual(coordinates(15573, 15578), [356, 361.333, 378, 361.333, 378, 449.667, 400, 449.667]);
+  assert.deepEqual(coordinates(15578, 15583), [482, 449.667, 504, 449.667, 504, 361.333, 526, 361.333]);
   await fs.mkdir(path.join(root, ".cache"), { recursive: true });
   await page.locator(".technology-tree-card").screenshot({ path: path.join(root, ".cache/technology-rocket-paths-fixed.png") });
   // Re-selecting still opens the existing detail dialog.

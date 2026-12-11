@@ -34,7 +34,8 @@ const executablePath = (await fs.readdir(playwrightRoot, { withFileTypes: true }
 const browser = await chromium.launch({ headless: true, executablePath });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
 await page.goto(baseUrl, { waitUntil: "networkidle" });
-await page.getByRole("button", { name: "科技", exact: true }).click();
+await page.getByRole("button", { name: "手册", exact: true }).click();
+await page.getByRole("menuitem", { name: /^科技/ }).click();
 await page.locator(".technology-archive").waitFor();
 const categories = await page.locator(".technology-primary-tabs button span").allTextContents();
 if (categories.join("|") !== "主炮|防护|车体|引擎|侦查") throw new Error(`Unexpected technology categories: ${categories}`);

@@ -1,0 +1,47 @@
+/* Native artwork and spacing apply only to the central technology diagram. */
+.technology-archive .technology-tree-scroll{overflow:auto;background:#203644}
+.technology-archive .technology-tree{margin-inline:auto}
+.technology-archive .technology-tree{position:relative;width:756px;height:530px;min-width:756px;background:none}
+.technology-grid-columns{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,126px)}
+.technology-grid-columns>div{background-repeat:no-repeat;background-size:126px 530px}
+.technology-archive .technology-tree svg{width:756px;height:530px;overflow:visible}
+.technology-archive .technology-tree svg path{fill:none;stroke:#8b8b8b;stroke-width:2;opacity:1;marker-end:url(#technology-arrow);filter:none}
+.technology-archive .technology-tree svg path.active{stroke:#d3f45d;stroke-width:4;opacity:1;marker-end:url(#technology-arrow-active);filter:drop-shadow(0 0 4px rgba(211,244,93,.7))}
+.technology-archive .technology-tree svg #technology-arrow-active path{fill:#d3f45d;stroke:none}
+.technology-archive .technology-node{display:block;width:82px;height:82px;padding:0;border:0;transform:translate(-50%,-50%);background:none}
+.technology-archive .technology-node>.technology-node-frame{position:relative;display:grid;place-items:center;width:82px;height:82px;box-sizing:border-box;border:0;border-radius:0;background:transparent url('/art/technology-ui/kpsj-027.png') center/82px 82px no-repeat;box-shadow:none}
+.technology-archive .technology-node .technology-node-art{width:auto;height:auto;max-width:82px;max-height:82px;object-fit:contain}
+.technology-archive .technology-node-traits{position:absolute;bottom:2px;left:2px;display:flex;pointer-events:none}
+.technology-archive .technology-node-traits img{display:block;width:22px;height:22px;object-fit:contain}
+.technology-archive .technology-node img.technology-node-rank{position:absolute;right:2px;bottom:2px;width:13px;height:auto;max-height:22px}
+.technology-archive .technology-node.active>.technology-node-frame{border:0;box-shadow:inset 0 0 0 2px #d3f45d,0 0 0 2px rgba(211,244,93,.65),0 0 16px rgba(211,244,93,.6)}
+.technology-archive .technology-node.selected>.technology-node-frame{background-image:url('/art/technology-ui/kj-096.png'),url('/art/technology-ui/kpsj-027.png');box-shadow:inset 0 0 0 3px #fff095,0 0 0 3px #f4c849,0 0 22px rgba(244,200,73,.85)}
+.technology-archive .technology-node:focus-visible{outline:2px solid #fff1a0;outline-offset:2px}
+.technology-archive .technology-stage-axis{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,126px);height:30px;border:0;background:none}
+.technology-archive .technology-stage-axis span{position:static;display:grid;place-items:center;width:126px;height:30px;transform:none;border-radius:0;background:url('/art/technology-ui/kpsj-024.png') center/127px 30px no-repeat;color:#dbe8f1;font-size:16px;font-weight:600;text-shadow:0 1px 2px #142430}
+.technology-archive .technology-empty-tree{height:530px;min-height:530px;background:repeating-linear-gradient(90deg,#254b65 0,#254b65 126px,#2b536e 126px,#2b536e 252px)}
+
+/* Reference layout: category column, branch column, then the native-size diagram. */
+.archive-section.technology-archive{width:min(1146px,calc(100% - 48px));max-width:1146px;margin:22px auto 0;padding:0 0 56px}
+.technology-archive .technology-heading{margin-bottom:10px}
+.technology-workspace-scroll{max-width:100%;overflow-x:auto;padding:14px;border:1px solid #385747;border-radius:18px;background:#18372b;box-shadow:0 12px 30px rgba(29,52,38,.12);scrollbar-color:#789780 #18372b}
+.technology-workspace{position:relative;display:grid;grid-template-columns:152px 152px 756px;gap:28px;align-items:start;width:1116px;padding-top:56px}
+.technology-archive .technology-selector{display:contents}
+.technology-archive .technology-primary-tabs{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;gap:0;height:530px;margin:0;padding:0;border-radius:0;background:none}
+.technology-archive .technology-primary-tabs button{flex:none;min-height:56px;height:56px;padding:8px 12px;gap:8px}
+.technology-archive .technology-primary-tabs button:not(.active){border-color:#4d705c;background:#2a503e}
+.technology-archive .technology-primary-tabs button span{font-size:22px}
+.technology-archive .technology-secondary-panel{grid-column:2;grid-row:1;align-self:start;height:530px;margin:0;border:0;border-radius:0;background:none;overflow:visible}
+.technology-archive .technology-secondary-panel>div{display:flex;flex-direction:column;flex-wrap:nowrap;gap:16px;margin:0;padding:0}
+.technology-archive .technology-secondary-panel button{flex:none;width:152px;min-width:0;height:44px;min-height:44px;padding:8px 6px;border-color:#648c76;background:#35634f;color:#f0f6ec;font-size:16px;white-space:nowrap;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.technology-archive .technology-secondary-panel button:hover{border-color:#90b39a;background:#437961}
+.technology-archive .technology-secondary-panel button.active{border-color:#deff85;background:#c9ee60;color:#21371a;box-shadow:inset 0 0 0 1px #9ec331,0 0 12px rgba(201,238,96,.18)}
+.technology-archive .technology-tree-card{position:relative;grid-column:3;grid-row:1;width:756px;height:530px;min-width:0;margin:0;border:0;border-radius:0;background:#203644;box-shadow:none;overflow:visible}
+.technology-archive .technology-tree-header{position:absolute;top:-56px;right:0;display:flex;align-items:center;justify-content:flex-end;gap:0;width:200px;height:56px;padding:0;border-radius:14px 14px 0 0;background:#153225}
+.technology-archive .technology-tree-header>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.technology-archive .technology-generation-tabs{flex:none;width:auto}
+.technology-archive .technology-generation-tabs button{flex:none}
+.technology-archive .technology-tree-scroll{width:756px;height:530px;overflow:hidden}
+.technology-archive .technology-node.active{z-index:3}
+.technology-archive .technology-node.selected{z-index:4}
+@media(max-width:760px){.archive-section.technology-archive{width:calc(100% - 28px);padding:0 0 48px}.technology-archive .technology-heading{gap:8px}.technology-archive .technology-heading>p{margin:0;font-size:11px}.technology-archive .technology-primary-tabs button i{display:inline}.technology-archive .technology-tree-header{flex-direction:row}.technology-archive .technology-generation-tabs{width:auto}}
