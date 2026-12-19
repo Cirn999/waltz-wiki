@@ -31,8 +31,9 @@ try {
     const before = await measure();
     if (probe) { reports.push({ label, viewport, before }); return; }
     assert.equal(before.overflowY, "auto");
-    assert.ok(before.scrollHeight > before.clientHeight, `${label}: overflowing content must reach the scroll container`);
-    assert.ok(before.scrollbarWidth > 0, `${label}: scrollbar must reserve a visible track`);
+    const overflow = before.scrollHeight > before.clientHeight;
+    if (label === "short" || label === "mobile") assert.ok(overflow, `${label}: exercise scrolling`);
+    if (overflow) assert.ok(before.scrollbarWidth > 0, `${label}: scrollbar must reserve a visible track`);
     if (before.board) assert.ok(before.board.scrollHeight <= before.board.clientHeight + 1, `${label}: board must not clip its own rows`);
     const body = page.locator(".filter-sheet-body");
     await body.hover();

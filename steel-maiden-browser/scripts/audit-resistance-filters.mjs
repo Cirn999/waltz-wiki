@@ -45,7 +45,7 @@ try {
   await page.goto(process.argv[2] || "http://127.0.0.1:3000", { waitUntil: "networkidle" });
   await page.locator(".atlas-album-avatars").waitFor();
   assert.equal(await page.getByRole("button", { name: "方形头像", exact: true }).getAttribute("aria-pressed"), "true");
-  assert.deepEqual(await page.locator("#maiden-section-menu b").allTextContents(), ["卡牌图鉴", "属性表", "研发配方", "研发路线"]);
+  assert.deepEqual(await page.locator("#maiden-section-menu b").allTextContents(), ["卡牌图鉴", "属性表", "研发配方", "研发路线", "评分表", "狩猎任务", "魔改技能图鉴"]);
   await assertIds(".atlas-entry", implemented);
 
   await openMain();

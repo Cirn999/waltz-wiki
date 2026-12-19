@@ -6,8 +6,7 @@ import { chromium } from "playwright";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(await fs.readFile(path.join(root, "public/data/stage-catalog.json"), "utf8"));
-// Independently transcribed visible wording from the native manual (13),
-// reviewed ENV definitions (4), and the 迟钝 ANTI status (1).
+// Current stage catalog uses two manual entries plus ENV and ANTI effects.
 const expected = [
   [150, "广阔", "到炮击阶段结束为止火力大幅下降"],
   [151, "起伏", "从接近阶段开始之后回避大幅下降"],
@@ -23,28 +22,31 @@ const expected = [
   [161, "硬地", "整个战斗过程中装甲有所下降"],
   [162, "碎块", "整个战斗过程中命中有所下降"],
   [163, "涉水", "穿甲下降"],
-  [164, "远隔", "命中与火力下降"],
+  [164, "远隔", "整个战斗过程中火力和命中下降"],
   [165, "潮气", "阻燃上升"],
   [166, "昏睡", "每回合开火前有概率无法开火"],
   [167, "迟钝", "易被暴击"],
+  [168, "宽沟", "整个战斗过程中隐蔽上升"],
+  [169, "伏击", "整个战斗过程中更容易受到暴击"],
 ];
 const byId = new Map();
-assert.equal(Object.keys(data.terrains).length, 39);
+assert.equal(Object.keys(data.terrains).length, 42);
 for (const terrain of Object.values(data.terrains)) {
   assert.ok(terrain.effects.length > 0);
   assert.equal(new Set(terrain.effects.map((e) => e.styleId)).size, terrain.effects.length);
   for (const effect of terrain.effects) {
     assert.deepEqual([effect.styleId, effect.name, effect.description], expected.find(([id]) => id === effect.styleId));
     assert.ok(effect.nameStringId > 0 && effect.descriptionStringId > 0);
-    assert.equal(effect.descriptionSource, effect.styleId < 163 ? "MANUAL" : effect.styleId === 167 ? "ANTI" : "ENV");
-    if (effect.descriptionSource === "MANUAL") assert.equal(effect.descriptionStringId, 701256);
+    const manual = effect.styleId < 163 || [164,168,169].includes(effect.styleId);
+    assert.equal(effect.descriptionSource, manual ? "MANUAL" : effect.styleId === 167 ? "ANTI" : "ENV");
+    if (manual) assert.equal(effect.descriptionStringId, effect.styleId < 163 ? 701262 : 701289);
     assert.ok(!/[<>]/.test(effect.description));
     if (byId.has(effect.styleId)) assert.deepEqual(effect, byId.get(effect.styleId));
     byId.set(effect.styleId, effect);
     await fs.access(path.join(root, "public", effect.image));
   }
 }
-assert.equal(byId.size, 18);
+assert.equal(byId.size, expected.length);
 assert.equal(data.terrains[1].name, "草地平原");
 assert.equal(data.terrains[6].name, "岩地巷战");
 assert.ok(Object.values(data.terrains).every((terrain) => !terrain.name.includes("·")));
@@ -83,7 +85,8 @@ try {
       await panel.scrollIntoViewIfNeeded();
       assert.equal(await panel.locator(".stage-terrain-name h4").textContent(), data.terrains[fieldId].name);
       const shown = await panel.locator(".stage-effects>div").evaluateAll((rows) => rows.map((el) => [el.querySelector("b").textContent, el.querySelector("p").textContent]));
-      assert.deepEqual(shown, data.terrains[fieldId].effects.map((e) => [e.name, e.description]));
+      const effects = map.category === "air" ? data.terrains[fieldId].airEffects : data.terrains[fieldId].effects;
+      assert.deepEqual(shown, effects.map((e) => [e.name, e.description]));
       assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `Terrain ${fieldId} at ${width}px fits`);
       await panel.locator("img").evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
       if ([1, 2, 30].includes(fieldId)) await panel.screenshot({ path: path.join(root, `.cache/terrain-${fieldId}-${width}.png`) });
@@ -93,7 +96,7 @@ try {
     await page.getByRole("button", { name: "返回关卡分类", exact: false }).click();
   }
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ ok: true, terrains: 39, uniqueEffects: byId.size, renderedTerrains: 6, widths: [1440, 1152, 390] }));
+  console.log(JSON.stringify({ ok: true, terrains: Object.keys(data.terrains).length, uniqueEffects: byId.size, renderedTerrains: 6, widths: [1440, 1152, 390] }));
 } finally {
   await browser.close();
 }

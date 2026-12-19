@@ -17,8 +17,8 @@ function position(left: number, bottom: number, width: number, height: number): 
   return { left: `${left / 40 * 100}%`, bottom: `${bottom / 40 * 100}%`, width: `${width / 40 * 100}%`, height: `${height / 40 * 100}%` };
 }
 
-export default function AtlasTalents({ talents, selected }: { talents: AtlasTalent[]; selected: readonly string[] }) {
-  if (!selected.length) return null;
+export default function AtlasTalents({ talents, selected, showUnfiltered = false }: { talents: AtlasTalent[]; selected: readonly string[]; showUnfiltered?: boolean }) {
+  if (!showUnfiltered && !selected.length) return null;
   return <span className="atlas-talents" aria-label="才艺">
     {talents.filter((talent) => talent.level > 0).map((talent) => {
       const native = assets.talents[talent.name];

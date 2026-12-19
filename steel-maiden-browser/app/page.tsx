@@ -43,6 +43,7 @@ import type { ChartKind } from "./attributeChartMath";
 import { deliverPng, hasAndroidGalleryBridge, useAndroidGalleryBridge } from "./imageDelivery";
 import { compareTalentLevels } from "./talentSort";
 import { matchesCraftResistances } from "./resistanceFilters";
+import { activeMainFilterCount, emptyFilters, matchesMaidenFilters, type Filters, type MultiFilterKey, type ResistanceDomain } from "./maidenFilters";
 import "./resistance-filters.css";
 import { technologyPathPoints, technologyPrerequisites } from "./technologyPaths";
 
@@ -149,9 +150,6 @@ type TechnologyDataset = { source: Record<string, string>; categories: { name: s
 type ColonizationKey = "durability" | "evasion" | "accuracy" | "armor" | "piercing" | "power";
 type ColonizationBonuses = Record<ColonizationKey, number[]>;
 type ColonizationDataset = { source: Record<string, string>; semantics: string; maxLevel: number; rows: Record<string, ColonizationBonuses> };
-type ResistanceDomain = "ground" | "air";
-type Filters = { resistanceDomain: ResistanceDomain; nation: string[]; className: string[]; rarity: string[]; stage: string[]; magicCost: string[]; ammo: string[]; engineResistance: string[]; bodyResistance: string[]; talents: string[]; huntTraits: string; includeUnimplemented: boolean; allowCrossCraftResistance: boolean };
-type MultiFilterKey = Exclude<keyof Filters, "huntTraits" | "includeUnimplemented" | "allowCrossCraftResistance" | "resistanceDomain">;
 type VisibleStatKey = Exclude<StatKey, "economy" | "potential">;
 type SortKey = VisibleStatKey | "id" | "tank" | "person" | "className" | "nation" | "rarity" | "stage" | "ammo" | "slots" | "engineResistance" | "bodyResistance" | "fireproof" | "homogeneity" | "coverage" | "talents";
 type RankResult = { rank: number; total: number } | null;
@@ -240,7 +238,6 @@ const statMeta: { key: VisibleStatKey; label: string; short: string }[] = [
   { key: "stealth", label: "隐蔽", short: "隐" },
   { key: "recon", label: "侦查", short: "侦" },
 ];
-const emptyFilters: Filters = { resistanceDomain: "ground", nation: [], className: [], rarity: [], stage: [], magicCost: [], ammo: [], engineResistance: [], bodyResistance: [], talents: [], huntTraits: "", includeUnimplemented: false, allowCrossCraftResistance: false };
 const emptyRankFilters: RankFilters = { resistanceDomain: "ground", classNames: [], nations: [], rarities: [], stages: [], magicCost: [], ammunition: [], engineResistances: [], bodyResistances: [], talents: [], huntTraits: "", includeUnimplemented: false, allowCrossCraftResistance: false };
 
 type TableColumnKey = Exclude<SortKey, "person" | "className" | "rarity" | "stage">;
@@ -319,9 +316,6 @@ function searchable(row: Maiden) {
   return [row.tank, row.person, row.nation, nationLabel(row.nation), row.className, row.stage, ...row.ammo, ...row.ammunition.flatMap((item) => [item.name, ...item.effects.map((effect) => effect.name)]), ...row.talents.map((item) => item.name), ...row.huntTraits.flatMap((item) => [item.task, item.name]), ...row.engineOptions.flatMap((option) => [option.name, ...option.resistance]), ...row.bodyOptions.flatMap((option) => [option.name, ...option.resistance]), ...row.armorOptions.flatMap((option) => [option.name, ...option.resistance])].join(" ").toLowerCase();
 }
 
-function activeMainFilterCount(filters: Filters) {
-  return Object.entries(filters).reduce((sum, [key, value]) => sum + (key === "allowCrossCraftResistance" || key === "resistanceDomain" ? 0 : Array.isArray(value) ? value.length : value ? 1 : 0), 0);
-}
 function activeRankFilterCount(filters: RankFilters) {
   return Object.entries(filters).reduce((sum, [key, value]) => sum + (key === "allowCrossCraftResistance" || key === "resistanceDomain" ? 0 : Array.isArray(value) ? value.length : value ? 1 : 0), 0);
 }
@@ -771,7 +765,9 @@ function MultiFilterRow({ label, options, selected, onToggle, compact, headingCo
 
 function CardFilterDialog({ title, description, onClose, onReset, onConfirm, children }: { title: string; description: string; onClose: () => void; onReset: () => void; onConfirm: () => void; children: ReactNode }) {
   useEffect(() => {
-    const handler = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); onClose(); }
+    };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
@@ -783,6 +779,33 @@ function CardFilterDialog({ title, description, onClose, onReset, onConfirm, chi
       <footer><button className="filter-reset" onClick={onReset}>重置</button><span>修改仅在点击“确定”后生效</span><button className="filter-cancel" onClick={onClose}>取消</button><button className="filter-confirm" onClick={onConfirm}>确定</button></footer>
     </section>
   </div>, document.body);
+}
+
+function MaidenFilterDialog({ dataset, mainFilterRows, initial, onClose, onConfirm, air }: {
+  dataset: Dataset; mainFilterRows: { key: MultiFilterKey; label: string; options: RankFilterOption[] }[];
+  initial: Filters; onClose: () => void; onConfirm: (value: Filters) => void;
+  air?: boolean;
+}) {
+  const [filterDraft, setFilterDraft] = useState(initial);
+  const inStage = air !== undefined;
+  const pool = useMemo(() => air === undefined ? dataset.rows : dataset.rows.filter(m => (m.classId > 6) === air), [dataset, air]);
+  const rows = useMemo(() => {
+    if (!inStage) return mainFilterRows;
+    const classes = new Set(pool.map(m => m.className));
+    return mainFilterRows.filter(r => r.key !== "engineResistance" && r.key !== "bodyResistance")
+      .map(r => r.key === "className" ? { ...r, options: r.options.filter(o => classes.has(o.name)) } : r);
+  }, [inStage, pool, mainFilterRows]);
+  const description = inStage
+    ? "同组多选匹配任一项，弹种和才艺需全部满足。地形抗性和射程在地图中设置。"
+    : "同组多选匹配任一项，弹种、抗性和才艺需全部满足。狩猎任务单选。";
+  return <CardFilterDialog title="钢舞姬筛选" description={description} onClose={onClose}
+    onReset={() => setFilterDraft(emptyFilters)} onConfirm={() => onConfirm(filterDraft)}>
+    <div className="rank-filter-board main-filter-board">
+      <GroupedMaidenFilters rows={rows} selected={(key) => filterDraft[key]} onToggle={(key, value) => setFilterDraft((current) => ({ ...current, [key]: current[key].includes(value) ? current[key].filter((item) => item !== value) : [...current[key], value] }))} includeUnimplemented={filterDraft.includeUnimplemented} maidens={pool} magicCost={filterDraft.magicCost} onMagicCostChange={(magicCost) => setFilterDraft((current) => ({ ...current, magicCost }))} resistanceDomain={filterDraft.resistanceDomain} onResistanceDomainChange={(resistanceDomain) => setFilterDraft((current) => ({ ...current, resistanceDomain }))} allowCrossCraftResistance={filterDraft.allowCrossCraftResistance} onCrossCraftResistanceChange={(allowCrossCraftResistance) => setFilterDraft((current) => ({ ...current, allowCrossCraftResistance }))} />
+      <MultiFilterRow label="才艺（且）" options={[...new Map(pool.flatMap((row) => row.talents.map((talent) => [talent.name, { name: talent.name, image: talent.image }]))).values()]} selected={filterDraft.talents} onToggle={(value) => setFilterDraft((current) => ({ ...current, talents: current.talents.includes(value) ? current.talents.filter((item) => item !== value) : [...current.talents, value] }))} />
+      <MaidenFilterLastRow huntOptions={dataset.facets.huntTraits.map((name) => ({ name }))} huntTraits={filterDraft.huntTraits} onHuntChange={(value) => setFilterDraft((current) => ({ ...current, huntTraits: value }))} includeUnimplemented={filterDraft.includeUnimplemented} onImplementationChange={(includeUnimplemented) => setFilterDraft((current) => ({ ...current, includeUnimplemented }))} />
+    </div>
+  </CardFilterDialog>;
 }
 
 function AttributeChartWorkspace({ dataset, initialFilters, initialQuery, level, kind, filterRows, onClose, calculationLabel }: {
@@ -998,7 +1021,12 @@ function DetailModal({ maiden, initialLevel, onClose, selected, onCompare, onOpe
     coverage: rankValue(maiden.grades.coverage.value, rankRows, (row) => row.grades.coverage.value),
   }), [maiden, rankRows]);
   useEffect(() => {
-    const handler = (event: KeyboardEvent) => event.key === "Escape" && !rankFilterOpen && !simulatorOpen && onClose();
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !rankFilterOpen && !simulatorOpen) {
+        event.preventDefault(); // Do not also dismiss the underlying native map dialog.
+        onClose();
+      }
+    };
     window.addEventListener("keydown", handler); return () => window.removeEventListener("keydown", handler);
   }, [onClose, rankFilterOpen, simulatorOpen]);
   return <div className="modal-backdrop" role="presentation" style={simulatorOpen ? { display: "none" } : undefined} onMouseDown={(event) => {
@@ -2445,12 +2473,12 @@ export default function Home() {
   const [descending, setDescending] = useState(true);
   const [selectedTalentSort, setSelectedTalentSort] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories" | "hunt" | "magic">("cards");
+  const [previewMap, setPreviewMap] = useState<number>();
   const [cardAtlasMode, setCardAtlasMode] = useState<CardAtlasMode>("avatars");
   const [atlasTeamWorkspace, setAtlasTeamWorkspace] = useState(createAtlasTeamWorkspace);
   const [cardAtlasSkinMode, setCardAtlasSkinMode] = useState<CardAtlasSkinMode>("merged");
   const [stageSection, setStageSection] = useState<"maps" | "yield">("maps");
   const [filters, setFilters] = useState<Filters>(emptyFilters);
-  const [filterDraft, setFilterDraft] = useState<Filters>(emptyFilters);
   const [filterOpen, setFilterOpen] = useState(false);
   const [limit, setLimit] = useState(48);
   const [detailId, setDetailId] = useState<number | null>(null);
@@ -2477,7 +2505,12 @@ export default function Home() {
     ]).then(([maidens, research, equipment, technology, colonization]) => {
       if (cancelled) return;
       setDataset(maidens);
-      if (new URLSearchParams(window.location.search).get("view") === "magic") setViewMode("magic");
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("view") === "magic") setViewMode("magic");
+      if (params.get("view") === "stages") {
+        setPreviewMap(Number(params.get("map")) || undefined);
+        setViewMode("stages");
+      }
       setResearchData(research);
       setEquipmentData(equipment);
       setTechnologyData(technology);
@@ -2545,18 +2578,8 @@ export default function Home() {
     const includeMatches = !pinnedIds.length || hasRegularConditions;
     const result = (calculationRows??[]).filter((row) =>
       pinOrder.has(row.id) || includeMatches && (
-        (filters.includeUnimplemented || row.implemented)
+        matchesMaidenFilters(row, filters)
         && (!needle || searchIndex.get(row.id)?.includes(needle))
-        && (!filters.nation.length || filters.nation.includes(row.nation))
-        && (!filters.className.length || filters.className.includes(row.className))
-        && (!filters.rarity.length || filters.rarity.includes(row.rarity))
-        && (!filters.stage.length || filters.stage.includes(row.stage))
-        && (!filters.magicCost.length || filters.magicCost.includes(row.magicCostGroup))
-        && (!filters.ammo.length || filters.ammo.every((type) => row.ammo.includes(type)))
-        && matchesCraftResistances(row.engineOptions, filters.engineResistance, filters.allowCrossCraftResistance)
-        && matchesCraftResistances(row.bodyOptions, filters.bodyResistance, filters.allowCrossCraftResistance)
-        && filters.talents.every((talent) => row.talents.some((item) => item.name === talent))
-        && (!filters.huntTraits || row.huntTraits.some((item) => `${item.task} ${item.name}` === filters.huntTraits))
         && statMeta.every((meta) => {
           const rawMinimum = statMinimums[meta.key]?.trim();
           if (!rawMinimum) return true;
@@ -2597,7 +2620,6 @@ export default function Home() {
     setSearchInput("");
     setQuery("");
     setFilters({ ...emptyFilters });
-    setFilterDraft({ ...emptyFilters });
     setStatMinimums({ ...emptyTableStatMinimums });
     setFilterOpen(false);
   }
@@ -2684,7 +2706,7 @@ export default function Home() {
           <button type="button" aria-pressed={cardAtlasSkinMode === "separate"} onClick={() => { setCardAtlasSkinMode("separate"); setLimit(48); }}>皮肤分散</button>
         </div></> : <LevelPicker level={level} setLevel={setLevel} />}
         {viewMode === "table" && <><div className="attribute-chart-launchers"><button type="button" disabled={commanderSimulation.active&&!commanderSimulation.result} onClick={() => setChartKind("bar")}><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M2 3h1v14h15v1H2z" /><rect x="5" y="10" width="3" height="5" /><rect x="10" y="6" width="3" height="9" /><rect x="15" y="3" width="3" height="12" /></svg>柱状图</button><button type="button" disabled={commanderSimulation.active&&!commanderSimulation.result} onClick={() => setChartKind("scatter")}><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M2 3h1v14h15v1H2z" /><circle cx="7" cy="11" r="1.8" /><circle cx="12" cy="8" r="1.8" /><circle cx="9" cy="5" r="1.8" /><circle cx="16" cy="4" r="1.8" /></svg>散点图</button></div><div className="table-controls-target" ref={setTableControlsTarget} /></>}
-      </div><div className="main-filter-launcher"><span>{pinnedIds.length ? `已固定 ${pinnedIds.length} 位 · ${hasRegularConditions ? "追加筛选结果" : "仅显示固定车辆"}` : activeMainFilterCount(filters) ? `已应用 ${activeMainFilterCount(filters)} 项筛选` : "当前仅显示已实装钢舞姬"}</span><button onClick={() => { setFilterDraft({ ...filters, nation: [...filters.nation], className: [...filters.className], rarity: [...filters.rarity], stage: [...filters.stage], magicCost: [...filters.magicCost], ammo: [...filters.ammo], engineResistance: [...filters.engineResistance], bodyResistance: [...filters.bodyResistance], talents: [...filters.talents] }); setFilterOpen(true); }}>筛选条件{activeMainFilterCount(filters) ? <b>{activeMainFilterCount(filters)}</b> : null}</button></div></div>
+      </div><div className="main-filter-launcher"><span>{pinnedIds.length ? `已固定 ${pinnedIds.length} 位 · ${hasRegularConditions ? "追加筛选结果" : "仅显示固定车辆"}` : activeMainFilterCount(filters) ? `已应用 ${activeMainFilterCount(filters)} 项筛选` : "当前仅显示已实装钢舞姬"}</span><button onClick={() => setFilterOpen(true)}>筛选条件{activeMainFilterCount(filters) ? <b>{activeMainFilterCount(filters)}</b> : null}</button></div></div>
       {viewMode==="table"&&commanderSimulation.active&&<div className={`commander-mode-status${commanderSimulation.error?" error":""}`} role={commanderSimulation.error?"alert":"status"} aria-live="polite">
         <strong>培养上限模拟</strong><span>{commanderSimulation.error|| (commanderSimulation.pending?`正在计算指挥官${commanderSimulation.commanderLevel}级的全部车辆…`:commanderCaption)}</span>
         {commanderSimulation.error&&commanderSimulation.commanderLevel!==null&&<button type="button" onClick={commanderSimulation.retry}>重试计算</button>}
@@ -2707,7 +2729,9 @@ export default function Home() {
     {viewMode === "researchGraph" && researchData && <ResearchWorkspace key="researchGraph" data={researchData} maidens={dataset.rows} mode="researchGraph" focusId={null} onOpenResearch={openResearchTree} manualHistory={manualResearchHistory} onManualHistoryChange={setManualResearchHistory} routeMode={researchRouteMode} onRouteModeChange={setResearchRouteMode} />}
     {viewMode === "equipment" && equipmentData && <EquipmentAtlas data={equipmentData} attributeIcons={dataset.attributeIcons ?? {}} />}
     {viewMode === "technology" && technologyData && <TechnologyPage data={technologyData} attributeIcons={dataset.attributeIcons ?? {}} maidens={dataset.rows.filter((row) => row.implemented)} onOpenMaiden={setDetailId} />}
-    {viewMode === "stages" && <StageArchive section={stageSection} />}
+    {viewMode === "stages" && <StageArchive section={stageSection} maidens={dataset.rows} onOpenMaiden={setDetailId} detailOpen={!!detail} previewMap={previewMap} onPreviewHandled={() => setPreviewMap(undefined)}
+      renderFilters={({ air, initial, onClose, onConfirm }) => <MaidenFilterDialog dataset={dataset} mainFilterRows={mainFilterRows}
+        air={air} initial={initial} onClose={onClose} onConfirm={onConfirm} />} />}
     {viewMode === "stories" && <StoryArchive />}
     {viewMode === "tasks" && <TaskArchive />}
     {viewMode === "items" && <ItemArchive maidens={dataset.rows} onOpenMaiden={setDetailId} />}
@@ -2719,11 +2743,8 @@ export default function Home() {
     {simulatorMaiden && equipmentData && technologyData && <LoadoutSimulator maiden={simulatorMaiden} equipment={equipmentData} technology={technologyData} colonization={colonizationData?.rows[String(simulatorMaiden.id)]} magic={dataset.magicProgression} attributeIcons={dataset.attributeIcons} onClose={() => setSimulatorId(null)} />}
     {compareOpen && <CompareModal maidens={comparison} onClose={() => setCompareOpen(false)} onRemove={toggleCompare} />}
     {chartKind && <AttributeChartWorkspace dataset={commanderSimulation.active&&commanderDataset?commanderDataset:dataset} initialFilters={filters} initialQuery={query} level={level} kind={chartKind} filterRows={mainFilterRows} onClose={() => setChartKind(null)} calculationLabel={commanderCaption} />}
-    {filterOpen && <CardFilterDialog title="钢舞姬筛选" description="车种、国籍、稀有度、图纸、魔改费用各项内取 OR；弹种、抗性、才艺取 AND；狩猎任务单选。" onClose={() => setFilterOpen(false)} onReset={() => setFilterDraft({ ...emptyFilters })} onConfirm={() => { setFilters({ ...filterDraft, nation: [...filterDraft.nation], className: [...filterDraft.className], rarity: [...filterDraft.rarity], stage: [...filterDraft.stage], magicCost: [...filterDraft.magicCost], ammo: [...filterDraft.ammo], engineResistance: [...filterDraft.engineResistance], bodyResistance: [...filterDraft.bodyResistance], talents: [...filterDraft.talents] }); setLimit(48); setFilterOpen(false); }}><div className="rank-filter-board main-filter-board">
-      <GroupedMaidenFilters rows={mainFilterRows} selected={(key) => filterDraft[key]} onToggle={(key, value) => setFilterDraft((current) => ({ ...current, [key]: current[key].includes(value) ? current[key].filter((item) => item !== value) : [...current[key], value] }))} includeUnimplemented={filterDraft.includeUnimplemented} maidens={dataset.rows} magicCost={filterDraft.magicCost} onMagicCostChange={(magicCost) => setFilterDraft((current) => ({ ...current, magicCost }))} resistanceDomain={filterDraft.resistanceDomain} onResistanceDomainChange={(resistanceDomain) => setFilterDraft((current) => ({ ...current, resistanceDomain }))} allowCrossCraftResistance={filterDraft.allowCrossCraftResistance} onCrossCraftResistanceChange={(allowCrossCraftResistance) => setFilterDraft((current) => ({ ...current, allowCrossCraftResistance }))} />
-      <MultiFilterRow label="才艺（且）" options={[...new Map(dataset.rows.flatMap((row) => row.talents.map((talent) => [talent.name, { name: talent.name, image: talent.image }]))).values()]} selected={filterDraft.talents} onToggle={(value) => setFilterDraft((current) => ({ ...current, talents: current.talents.includes(value) ? current.talents.filter((item) => item !== value) : [...current.talents, value] }))} />
-      <MaidenFilterLastRow huntOptions={dataset.facets.huntTraits.map((name) => ({ name }))} huntTraits={filterDraft.huntTraits} onHuntChange={(value) => setFilterDraft((current) => ({ ...current, huntTraits: value }))} includeUnimplemented={filterDraft.includeUnimplemented} onImplementationChange={(includeUnimplemented) => setFilterDraft((current) => ({ ...current, includeUnimplemented }))} />
-    </div></CardFilterDialog>}
+    {filterOpen && <MaidenFilterDialog dataset={dataset} mainFilterRows={mainFilterRows} initial={filters} onClose={() => setFilterOpen(false)}
+      onConfirm={next => { setFilters(next); setLimit(48); setFilterOpen(false); }} />}
     <footer className="site-footer"><span>钢铁华尔兹 · 测试服静态配置档案</span><span>{viewMode === "base" ? "建筑与物资来自客户端配置，实际刷新与活动开放以游戏内为准" : viewMode === "stages" ? "关卡内容来自客户端静态配置，活动开放状态以游戏内为准" : viewMode === "table" && commanderSimulation.active ? "培养上限假设资源充足；按车辆等级满足亮星与授勋条件，计入可解锁科技和魔改" : "数据不含装备、好感、账号科技及战斗临时加成"}</span><span className="site-registration"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">鲁ICP备2022013435号-2</a></span></footer>
   </main>;
 }

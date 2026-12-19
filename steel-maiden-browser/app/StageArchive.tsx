@@ -1,12 +1,16 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- original game atlas sprites */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { calculateNodeIncome, DEFAULT_INCOME_SETTINGS, dropGradeLabels, fixedCurrencyDrops, incomeAssessments, INCOME_STORAGE_KEY, mergeScoreRanges, normalizeIncomeSettings, readIncomeSettings, scoreAllows, sumIncome, visibleIncomeIndices } from "./stageIncome";
 import type { IncomeCatalog, IncomeResult, IncomeSettings, ScoreRange } from "./stageIncome";
 import type { EntryRequirement, Reward, StageCatalog, StageMap, StageNode } from "./stageTypes";
 import StageYieldOverview from "./StageYieldOverview";
 import { loadStageCatalog } from "./stageCatalogData";
 import "./stages.css";
+import StageVehicleFilter, { type RenderVehicleFilters } from "./StageVehicleFilter";
+import type { StageVehicle } from "./stageVehicles";
+
+type VehicleProps = { maidens: StageVehicle[]; onOpenMaiden: (id: number) => void; detailOpen: boolean; renderFilters: RenderVehicleFilters };
 
 function IncomeControls({ catalog, settings, onChange, saved, showProgress = true }: { catalog: IncomeCatalog; settings: IncomeSettings; onChange: (value: IncomeSettings) => void; saved: boolean; showProgress?: boolean }) {
   return <div className="stage-income-controls">
@@ -112,10 +116,19 @@ function EntryRequirements({ map }: { map: StageMap }) {
   </section>;
 }
 
-function MapDetail({ map, catalog, onClose, settings, onSettingsChange, saved, nodeIncome }: { map: StageMap; catalog: StageCatalog; onClose: () => void; settings: IncomeSettings; onSettingsChange: (value: IncomeSettings) => void; saved: boolean; nodeIncome: Record<string, IncomeResult> }) {
+function MapDetail({ map, catalog, maidens, onOpenMaiden, detailOpen, renderFilters, onClose, settings, onSettingsChange, saved, nodeIncome }: VehicleProps & { map: StageMap; catalog: StageCatalog; onClose: () => void; settings: IncomeSettings; onSettingsChange: (value: IncomeSettings) => void; saved: boolean; nodeIncome: Record<string, IncomeResult> }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const scrollArea = useRef<HTMLDivElement>(null);
+  const scrollPosition = useRef(0);
   const nodeNav = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
+  const [air, setAir] = useState(map.category === "air");
+  const [showVehicles, setShowVehicles] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  function revealVehicles() {
+    setShowVehicles(true);
+    requestAnimationFrame(() => dialog.current?.querySelector("#stage-vehicles")?.scrollIntoView({ block: "start" }));
+  }
   const [dropQuery, setDropQuery] = useState("");
   const node = catalog.nodes[map.nodes[index]];
   const terrain = catalog.terrains[node.fieldId];
@@ -127,13 +140,22 @@ function MapDetail({ map, catalog, onClose, settings, onSettingsChange, saved, n
   const hasNodeIncome = visibleIncomeIndices(nodeIncome[node.id], mergeCurrencies, hideZeroExperience).length > 0;
   const allDrops = displayDrops([node], catalog, settings, mergeCurrencies);
   const drops = allDrops.filter((d) => `${d.name} ${d.slotName}`.toLowerCase().includes(dropQuery.trim().toLowerCase()));
-  useEffect(() => {
+  // The native dialog must leave the top layer while the maiden sheet is open.
+  useLayoutEffect(() => {
     const element = dialog.current;
-    const previousFocus = document.activeElement as HTMLElement | null;
+    const area = scrollArea.current;
+    if (!element || !area || detailOpen || filterOpen) return;
+    element.showModal();
+    area.scrollTop = scrollPosition.current;
+    return () => {
+      scrollPosition.current = area.scrollTop;
+      element.close();
+    };
+  }, [detailOpen, filterOpen]);
+  useEffect(() => {
     const previousOverflow = document.body.style.overflow;
-    element?.showModal();
     document.body.style.overflow = "hidden";
-    return () => { element?.close(); document.body.style.overflow = previousOverflow; previousFocus?.focus(); };
+    return () => { document.body.style.overflow = previousOverflow; };
   }, []);
   useEffect(() => {
     const nav = nodeNav.current;
@@ -152,7 +174,7 @@ function MapDetail({ map, catalog, onClose, settings, onSettingsChange, saved, n
       <div><p>{catalog.categories.find((c) => c.id === map.category)?.name ?? "客户端附录"} / {map.volume ? `第 ${map.volume} 卷 · ` : ""}{map.group}{mapSubgroup(map) && ` / ${mapSubgroup(map)}`}</p><h2 id="stage-detail-title">{mapTitle(map)}</h2><small>{map.nodes.length} 个战斗节点 · 敌方等级 {map.levels[0]}{map.levels[1] !== map.levels[0] ? `—${map.levels[1]}` : ""}</small></div>
       <button type="button" className="stage-close" onClick={onClose} aria-label="关闭地图详情">×</button>
     </header>
-    <div className="stage-dialog-content">
+    <div ref={scrollArea} className="stage-dialog-content">
       <div className={`stage-admission-grid${hasTotalIncome ? "" : " is-controls-only"}`}>
         {!hasTotalIncome ? <div className="stage-detail-income-controls"><IncomeControls catalog={catalog.income} settings={settings} onChange={onSettingsChange} saved={saved} showProgress={showProgress} />{!mergeCurrencies && <IncomeCaveat result={totalIncome} />}</div> : <section className="stage-income-panel" aria-label="地图总收益">
           <div className="stage-income-heading"><h4>地图总收益</h4><span>各节点各结算一次 · 固定收益</span></div>
@@ -167,7 +189,7 @@ function MapDetail({ map, catalog, onClose, settings, onSettingsChange, saved, n
         <div className="stage-enemy-column">
           {hasNodeIncome && map.nodes.length > 1 && <section className="stage-node-income" aria-label="当前节点收益"><h4>本节点收益</h4><IncomeValues result={nodeIncome[node.id]} catalog={catalog.income} hideZeroExperience={hideZeroExperience} /><IncomeCaveat result={nodeIncome[node.id]} /></section>}
           <section className="stage-panel stage-enemy-panel" aria-label="敌人配置">
-            <div className="stage-panel-title"><h4>敌人配置</h4><span>{node.enemies.length} 个单位</span></div>
+            <div className="stage-panel-title"><h4>敌人配置</h4><button className="sv-jump" onClick={revealVehicles}>筛选可用车 ↓</button><span>{node.enemies.length} 个单位</span></div>
             <div className="stage-node-heading">
               <div><h3>{node.name === "战斗节点" ? `第 ${index + 1} 战` : node.name}</h3></div>
               <nav ref={nodeNav} className="stage-node-nav" aria-label="战斗节点">
@@ -192,10 +214,13 @@ function MapDetail({ map, catalog, onClose, settings, onSettingsChange, saved, n
 
             </div>
           </div>
-          <h5>地形效果 / Debuff</h5>
-          <div className="stage-effects">{terrain.effects.map((effect, i) => <div key={`${effect.name}-${i}`}><b><img src={effect.image} alt="" />{effect.name}</b><p>{effect.description}</p></div>)}</div>
+          <h5>{air ? "空中地形效果" : "地形效果"} / Debuff</h5>
+          <div className="stage-effects">{(air ? terrain.airEffects : terrain.effects).map((effect, i) => <div key={`${effect.name}-${i}`}><b><img src={effect.image} alt="" />{effect.name}</b><p>{effect.description}</p></div>)}</div>
         </section>
       </div>
+      <StageVehicleFilter map={map} terrain={terrain} maidens={maidens} nodeIndex={index} air={air} onAir={setAir}
+        renderFilters={renderFilters} filterOpen={filterOpen} setFilterOpen={setFilterOpen}
+        expanded={showVehicles} onExpand={revealVehicles} onCollapse={() => setShowVehicles(false)} onOpen={onOpenMaiden} />
       <section className="stage-panel stage-drop-panel" aria-label="掉落列表">
         <div className="stage-panel-title"><h4>可能掉落 <small>{allDrops.length} 种</small></h4>{allDrops.length > 12 && <input aria-label="筛选掉落物品" value={dropQuery} onChange={(e) => setDropQuery(e.target.value)} placeholder="查找物品 / 舞装 / 部位" />}</div>
         <p className="stage-note">保留所有可能掉落，并标注可掉落评价；满足评价不代表必掉，活动等条件仍需满足。经验道具隐藏，{mergeCurrencies ? "非零银币、密码子奖励合并于下方，数量按所选评价计算。" : hasTotalIncome ? "常规结算资源见上方收益。" : "为零的固定收益已隐藏。"}</p>
@@ -211,7 +236,7 @@ function MapDetail({ map, catalog, onClose, settings, onSettingsChange, saved, n
   </dialog>;
 }
 
-export default function StageArchive({ section = "maps" }: { section?: "maps" | "yield" }) {
+export default function StageArchive({ section = "maps", previewMap, onPreviewHandled, ...vehicles }: VehicleProps & { previewMap?: number; onPreviewHandled: () => void; section?: "maps" | "yield" }) {
   const [catalog, setCatalog] = useState<StageCatalog | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -222,6 +247,7 @@ export default function StageArchive({ section = "maps" }: { section?: "maps" | 
   const [query, setQuery] = useState("");
   const [simulation, setSimulation] = useState(false);
   const [selectedMap, setSelectedMap] = useState<StageMap | null>(null);
+  const detailMap = selectedMap ?? (previewMap && section === "maps" ? catalog?.maps.find(m => m.id === previewMap) : undefined);
   const [limit, setLimit] = useState(48);
   const [incomeSettings, setIncomeSettings] = useState<IncomeSettings>(DEFAULT_INCOME_SETTINGS);
   const [incomeSaved, setIncomeSaved] = useState(true);
@@ -290,6 +316,6 @@ export default function StageArchive({ section = "maps" }: { section?: "maps" | 
       </button>)}</div></div>) : <div className="stage-empty"><h3>没有匹配的关卡</h3><p>试试其他名称，或清除当前卷数限制。</p><button type="button" onClick={() => { setQuery(""); setVolume(0); }}>清除搜索及卷数</button></div>}
       {limit < filtered.length && <button type="button" className="stage-more" onClick={() => setLimit((l) => l + 48)}>继续显示 {Math.min(48, filtered.length - limit)} 张地图 ↓</button>}
     </>}
-    {selectedMap && <MapDetail key={selectedMap.id} map={selectedMap} catalog={catalog} onClose={() => setSelectedMap(null)} settings={incomeSettings} onSettingsChange={changeIncomeSettings} saved={incomeSaved} nodeIncome={nodeIncome} />}
+    {detailMap && <MapDetail {...vehicles} key={detailMap.id} map={detailMap} catalog={catalog} onClose={() => { setSelectedMap(null); onPreviewHandled(); }} settings={incomeSettings} onSettingsChange={changeIncomeSettings} saved={incomeSaved} nodeIncome={nodeIncome} />}
   </section>;
 }
