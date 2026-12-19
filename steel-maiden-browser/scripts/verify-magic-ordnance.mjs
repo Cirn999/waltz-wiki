@@ -8,7 +8,7 @@ const records = payload.rows ?? [];
 const skills = records.flatMap((record) => (record.magicOrdnance ?? []).map((skill) => ({ cardId: record.id, tank: record.tank, ...skill })));
 const expectedSkillInstances = Object.values(source.rows ?? {}).reduce((sum, rows) => sum + rows.length, 0);
 const missingImages = skills.filter((skill) => !skill.image || !fs.existsSync(path.join(root, "public", skill.image.replace(/^\//, ""))));
-const invalid = skills.filter((skill) => !skill.name || !(skill.levels?.length > 0) || skill.levels.some((level) => !Number.isInteger(level.level) || !level.effect));
+const invalid = skills.filter((skill) => !skill.name || skill.levels?.length !== 11 || skill.levels.some((level, index) => level.level !== index + 1 || !level.effect));
 const t39 = records.find((record) => record.tank === "T39");
 const summary = {
   maidens: records.length,

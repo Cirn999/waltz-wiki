@@ -14,7 +14,7 @@ export function equipmentAssessment(slotCount: number, choices: SimSlotChoice[],
 }
 
 export function magicAssessment(ordnance: SimMagicChoice, tactics: SimMagicChoice): number {
-  const activeLevel = (choice: SimMagicChoice) => choice.trendId === null || !Number.isFinite(choice.level) ? 0 : Math.max(0, Math.min(10, Math.trunc(choice.level)));
+  const activeLevel = (choice: SimMagicChoice) => choice.trendId === null || !Number.isFinite(choice.level) ? 0 : Math.max(0, Math.min(11, Math.trunc(choice.level)));
   const score = activeLevel(ordnance) + 2 * activeLevel(tactics);
   return score > 0 ? Math.min(6, Math.floor(score / 5) + 1) : 0;
 }

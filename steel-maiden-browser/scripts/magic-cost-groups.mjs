@@ -17,7 +17,7 @@ export function organizeMagicCosts(rows, progression) {
       for (const [kind, recipes] of Object.entries(kinds)) {
         for (const recipe of recipes) {
           if (paths.has(recipe.selectorId)) throw new Error(`Duplicate magic selector ${recipe.selectorId}`);
-          if (recipe.levels.length !== 10) throw new Error(`Incomplete magic recipe ${recipe.selectorId}`);
+          if (recipe.levels.length !== 11 || recipe.levels.some((row, index) => row.level !== index + 1)) throw new Error(`Incomplete magic recipe ${recipe.selectorId}`);
           paths.set(recipe.selectorId, { stage, vehicle, kind, variant: recipe.selectorId % 10, recipe });
         }
       }

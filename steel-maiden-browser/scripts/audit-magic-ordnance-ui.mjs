@@ -29,6 +29,11 @@ const ordnanceRequirement = await section.locator(".magic-detail-block").nth(1).
 if (!ordnanceRequirement.includes("综合索敌等级 ≥ 22") || !ordnanceRequirement.includes("密码子 × 2500")) {
   throw new Error(`T39 should use its own ordnance recipe: ${ordnanceRequirement}`);
 }
+await section.scrollIntoViewIfNeeded();
+await section.locator("img").evaluateAll((images) => Promise.all(images.map((image) => {
+  image.loading = "eager";
+  return image.decode();
+})));
 const missingMaterialIcons = await section.locator(".magic-materials img").evaluateAll((images) => images.filter((image) => !image.complete || image.naturalWidth === 0).length);
 if (missingMaterialIcons) throw new Error(`${missingMaterialIcons} upgrade material icons failed to load`);
 const eagleIcon = section.locator(".magic-requirements .magic-mark img");
@@ -77,17 +82,17 @@ const tacticDescription = await section.locator(".magic-detail-block").first().i
 if (!tacticDescription.includes("装备提供")) throw new Error("Tactic level effect is missing");
 await section.locator(".magic-level-table summary").click();
 const levelRows = await section.locator(".magic-level-table tbody tr").count();
-if (levelRows !== 10) throw new Error(`Expected 10 tactic progression rows, got ${levelRows}`);
+if (levelRows !== 11) throw new Error(`Expected 11 tactic progression rows, got ${levelRows}`);
 
 await fs.mkdir(path.join(appRoot, ".cache"), { recursive: true });
 const screenshotPath = path.join(appRoot, ".cache", "magic-ordnance-t39-audit.png");
 await section.screenshot({ path: screenshotPath });
-await input.fill("5");
+await input.fill("11");
 await input.press("Enter");
 await page.locator(".detail-modal .modal-close").click();
 await page.locator(".table-avatar").first().click();
-if (await section.locator(".magic-level-stepper input").inputValue() !== "5") {
+if (await section.locator(".magic-level-stepper input").inputValue() !== "11") {
   throw new Error("Reopening the same maiden did not restore the magic level");
 }
-console.log(JSON.stringify({ names, brokenImages, missingMaterialIcons, levelOne, levelTwo, levelTen, ordnanceRequirement, tacticRequirement, tacticCount, levelRows, tacticDescription, persistedLevel: 5, screenshotPath }, null, 2));
+console.log(JSON.stringify({ names, brokenImages, missingMaterialIcons, levelOne, levelTwo, levelTen, ordnanceRequirement, tacticRequirement, tacticCount, levelRows, tacticDescription, persistedLevel: 11, screenshotPath }, null, 2));
 await browser.close();

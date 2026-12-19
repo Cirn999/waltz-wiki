@@ -22,8 +22,8 @@ for (const row of data.rows) {
     const raw = expected.recipes[row.magicSelectors[kind]];
     assert.equal(recipe.kind, kind);
     assert.equal(recipe.stage, byId.get(row.id).costStage);
-    assert.equal(recipe.recipe.levels.length, 10);
-    for (let level = 0; level < 10; level++) {
+    assert.equal(recipe.recipe.levels.length, 11);
+    for (let level = 0; level < 11; level++) {
       const entry = recipe.recipe.levels[level];
       assert.equal(entry.scoutLevel, raw.recipe.levels[level].scoutLevel);
       assert.equal(entry.marks, raw.recipe.levels[level].marks);
@@ -50,4 +50,4 @@ for (const stage of ["N4", "N5", "N6"]) {
     for (const [fund, amount] of Object.entries(recipes[index - 1])) assert.ok(recipes[index][fund] >= amount, `${stage}: tier costs must increase per resource`);
   }
 }
-console.log(JSON.stringify({ verifiedCards: data.rows.length, verifiedLevelRecipes: data.rows.length * 20, activeGroups: report.groups.filter((group) => group.count).length, counts, exceptions: report.exceptions }));
+console.log(JSON.stringify({ verifiedCards: data.rows.length, verifiedLevelRecipes: data.rows.length * 2 * 11, activeGroups: report.groups.filter((group) => group.count).length, counts, exceptions: report.exceptions }));

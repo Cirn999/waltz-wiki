@@ -35,6 +35,7 @@ import ArchiveSearch from "./ArchiveSearch";
 import CardAtlas, { type CardAtlasMode, type CardAtlasSkinMode } from "./CardAtlas";
 import RatingTable from "./RatingTable";
 import HuntLineups from "./HuntLineups";
+import MagicSkillAtlas, { type MagicOrdnance } from "./MagicSkillAtlas";
 import "./technology-tree.css";
 import { createAtlasTeamWorkspace, updateAtlasTeam } from "./atlasTeamState";
 import TableAmmunition from "./TableAmmunition";
@@ -53,8 +54,6 @@ type CraftOption = { id: number; name: string; resistance: string[]; resistanceD
 type AmmoEffect = { name: string; description: string; kind: string; image: string };
 type AmmoStat = { key: string; value: number; effectType: number };
 type Ammunition = { id: number; type: string; name: string; rank: number; rankLabel: string; image: string; typeImage: string; effects: AmmoEffect[]; stats: AmmoStat[]; efficiency?: AmmoEfficiencyValues };
-type MagicOrdnanceLevel = { level: number; intensity: number; timing: string; effect: string; condition: string };
-type MagicOrdnance = { trendId: number; talentId: number; skillId: number; name: string; image: string; levels: MagicOrdnanceLevel[] };
 type MagicMaterial = { fundId: number; name: string; amount: number; image: string };
 type MagicUpgradeLevel = { level: number; scoutLevel: number; markKind: string; marks: number; materials: MagicMaterial[]; trainId: number };
 type MagicUpgradePath = { selectorId: number; levels: MagicUpgradeLevel[] };
@@ -812,23 +811,28 @@ function AttributeChartWorkspace({ dataset, initialFilters, initialQuery, level,
   </>;
 }
 
-function MagicOrdnanceSection({ maidenId, items, selectors, data }: { maidenId: number; items: MagicOrdnance[]; selectors: Maiden["magicSelectors"]; data?: MagicProgression }) {
+type MagicPreview = { trendId: number; level: number };
+
+function MagicOrdnanceSection({ maidenId, items, selectors, data, initialMagic }: { maidenId: number; items: MagicOrdnance[]; selectors: Maiden["magicSelectors"]; data?: MagicProgression; initialMagic?: MagicPreview }) {
   const [kind, setKind] = useState<"ordnance" | "tactics">("ordnance");
-  const [trendId, setTrendId] = useState<number | null>(null);
-  const [level, setLevel] = useState(() => {
+  const [trendId, setTrendId] = useState<number | null>(initialMagic?.trendId ?? null);
+  const maxLevel = data?.ordnanceBonuses.at(-1)?.level ?? items[0]?.levels.at(-1)?.level ?? 11;
+  const [level, setPreviewLevel] = useState(() => {
+    if (initialMagic) return initialMagic.level;
     if (typeof window === "undefined") return 1;
     try {
       const stored = window.localStorage.getItem(`magic-level:${maidenId}`);
       if (stored !== null) {
         const saved = Number(stored);
-        if (Number.isInteger(saved) && saved >= 0 && saved <= 10) return saved;
+        if (Number.isInteger(saved) && saved >= 0 && saved <= maxLevel) return saved;
       }
     } catch { /* Storage can be unavailable in private browsing. */ }
     return 1;
   });
-  useEffect(() => {
-    try { window.localStorage.setItem(`magic-level:${maidenId}`, String(level)); } catch { /* Keep the in-memory level. */ }
-  }, [maidenId, level]);
+  function setLevel(next: number) {
+    setPreviewLevel(next);
+    try { window.localStorage.setItem(`magic-level:${maidenId}`, String(next)); } catch { /* Keep the in-memory level. */ }
+  }
   const tactics = data?.tactics ?? [];
   const visible = kind === "ordnance" ? items : tactics;
   const selected = visible.find((item) => item.trendId === trendId) ?? visible[0];
@@ -861,13 +865,13 @@ function MagicOrdnanceSection({ maidenId, items, selectors, data }: { maidenId: 
     {visible.length ? <>
       <div className="magic-skill-picker">{visible.map((skill) => <button type="button" key={skill.trendId} className={selected?.trendId === skill.trendId ? "active" : ""} onClick={() => setTrendId(skill.trendId)}><span className="magic-ordnance-art">{skill.image ? <img src={skill.image} alt="" loading="lazy" /> : <i>{kind === "ordnance" ? "械" : "战"}</i>}</span><strong>{skill.name}</strong></button>)}</div>
       {selected && <div className="magic-detail-panel">
-        <div className="magic-detail-top"><div><small>{kind === "ordnance" ? "魔改辎械" : "魔改战术"}</small><h4>{selected.name}</h4></div><label className="magic-level-control"><span>{level === 0 ? "未魔改" : `魔改 ${level} / 10 级`}</span><span className="magic-level-stepper"><button type="button" aria-label="降低魔改等级" disabled={level === 0} onClick={() => setLevel(level - 1)}>−</button><input type="number" inputMode="numeric" min={0} max={10} value={level} aria-label="魔改等级" onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) setLevel(Math.min(10, Math.max(0, Math.trunc(value)))); }} /><button type="button" aria-label="提高魔改等级" disabled={level === 10} onClick={() => setLevel(level + 1)}>+</button></span></label></div>
-        {level === 0 ? <p className="magic-ordnance-empty">未魔改：不获得该项技能效果或魔改属性加成。请选择 1～10 级查看升级详情。</p> : <div className="magic-detail-body">
+        <div className="magic-detail-top"><div><small>{kind === "ordnance" ? "魔改辎械" : "魔改战术"}</small><h4>{selected.name}</h4></div><label className="magic-level-control"><span>{level === 0 ? "未魔改" : `魔改 ${level} / {maxLevel} 级`}</span><span className="magic-level-stepper"><button type="button" aria-label="降低魔改等级" disabled={level === 0} onClick={() => setLevel(level - 1)}>−</button><input type="number" inputMode="numeric" min={0} max={maxLevel} value={level} aria-label="魔改等级" onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) setLevel(Math.min(maxLevel, Math.max(0, Math.trunc(value)))); }} /><button type="button" aria-label="提高魔改等级" disabled={level >= maxLevel} onClick={() => setLevel(level + 1)}>+</button></span></label></div>
+        {level === 0 ? <p className="magic-ordnance-empty">未魔改：不获得该项技能效果或魔改属性加成。请选择 1～{maxLevel} 级查看升级详情。</p> : <div className="magic-detail-body">
           <div className="magic-detail-block"><h5>该级效果</h5>{kind === "ordnance" ? <><p><b>发动时机：</b>{ordnanceLevel?.timing || "客户端未配置"}</p><p>{ordnanceLevel?.effect || "客户端未配置可解析的效果"}</p>{ordnanceLevel?.condition && <p className="magic-condition-text">发动条件：{ordnanceLevel.condition}</p>}</> : tacticLevel?.effects.length ? tacticLevel.effects.map((effect) => <p key={effect.name}>{effect.description}</p>) : <p>客户端未配置可解析的效果。</p>}</div>
           <div className="magic-detail-block"><h5>解锁与升级</h5>{upgrade ? <><p className="magic-requirements"><span>综合索敌等级 ≥ {upgrade.scoutLevel}</span>{mark(upgrade, true)}</p><div className="magic-cost-label">升级到该级消耗</div>{materials(upgrade.materials)}</> : <p>当前车辆未匹配到完整的客户端升级配方。</p>}</div>
           <div className="magic-detail-block"><h5>面板属性增益</h5>{bonus.length ? <div className="magic-bonus-list">{bonus.map((item) => { const previous = priorBonus.find((other) => other.name === item.name)?.percent ?? 0; return <span key={item.name}><b>{item.name}</b> 本级 +{(item.percent - previous).toLocaleString("zh-CN", { maximumFractionDigits: 2 })}% <em>累计 +{item.percent.toLocaleString("zh-CN", { maximumFractionDigits: 2 })}%</em></span>; })}</div> : <p>该级未配置可独立量化的基础属性增益。</p>}<small>这里展示客户端特性对初始属性的百分比，不把预览值写入顶部属性卡片；最终面板还受装备等因素影响。</small></div>
         </div>}
-        {path && <details className="magic-level-table"><summary>查看 1～10 级全部效果、条件、消耗和增益</summary><div className="magic-level-scroll"><table><thead><tr><th>魔改等级</th><th>该级效果</th><th>综合索敌等级</th><th>累计徽记</th><th>本级消耗</th><th>初始属性增益</th></tr></thead><tbody>{path.levels.map((entry) => { const tacticEffects = kind === "tactics" ? (selected as MagicTactic).levels.find((value) => value.level === entry.level)?.effects ?? [] : []; const rowBonus = kind === "ordnance" ? data?.ordnanceBonuses.find((value) => value.level === entry.level)?.bonuses ?? [] : tacticEffects.map((effect) => ({ name: effect.name, percent: effect.basePercent })); const rowEffect = kind === "ordnance" ? (selected as MagicOrdnance).levels.find((value) => value.level === entry.level)?.effect ?? "—" : tacticEffects.map((effect) => effect.description).join("；"); return <tr key={entry.level} className={entry.level === level ? "active" : ""} onClick={() => setLevel(entry.level)}><td>{entry.level} 级</td><td className="magic-table-effect">{rowEffect || "—"}</td><td>{entry.scoutLevel} 级</td><td>{mark(entry)}</td><td>{materials(entry.materials)}</td><td>{rowBonus.map((item) => `${item.name} +${item.percent}%`).join(" · ") || "—"}</td></tr>; })}</tbody></table></div></details>}
+        {path && <details className="magic-level-table"><summary>查看 1～{maxLevel} 级全部效果、条件、消耗和增益</summary><div className="magic-level-scroll"><table><thead><tr><th>魔改等级</th><th>该级效果</th><th>综合索敌等级</th><th>累计徽记</th><th>本级消耗</th><th>初始属性增益</th></tr></thead><tbody>{path.levels.map((entry) => { const tacticEffects = kind === "tactics" ? (selected as MagicTactic).levels.find((value) => value.level === entry.level)?.effects ?? [] : []; const rowBonus = kind === "ordnance" ? data?.ordnanceBonuses.find((value) => value.level === entry.level)?.bonuses ?? [] : tacticEffects.map((effect) => ({ name: effect.name, percent: effect.basePercent })); const rowEffect = kind === "ordnance" ? (selected as MagicOrdnance).levels.find((value) => value.level === entry.level)?.effect ?? "—" : tacticEffects.map((effect) => effect.description).join("；"); return <tr key={entry.level} className={entry.level === level ? "active" : ""} onClick={() => setLevel(entry.level)}><td>{entry.level} 级</td><td className="magic-table-effect">{rowEffect || "—"}</td><td>{entry.scoutLevel} 级</td><td>{mark(entry)}</td><td>{materials(entry.materials)}</td><td>{rowBonus.map((item) => `${item.name} +${item.percent}%`).join(" · ") || "—"}</td></tr>; })}</tbody></table></div></details>}
       </div>}
     </> : <p className="magic-ordnance-empty">客户端未给这名钢舞姬配置该类魔改。</p>}
   </section>;
@@ -926,7 +930,7 @@ function detailStatsAtLevel(maiden: Maiden, level: number, growth: GrowthCurveDa
   return stats;
 }
 
-function DetailModal({ maiden, initialLevel, onClose, selected, onCompare, onOpenResearch, onOpenSimulator, simulatorOpen, allMaidens, colonization, magicProgression }: { maiden: Maiden; initialLevel: number; onClose: () => void; selected: boolean; onCompare: () => void; onOpenResearch: () => void; onOpenSimulator: () => void; simulatorOpen: boolean; allMaidens: Maiden[]; colonization: ColonizationBonuses | undefined; magicProgression?: MagicProgression }) {
+function DetailModal({ maiden, initialLevel, onClose, selected, onCompare, onOpenResearch, onOpenSimulator, simulatorOpen, allMaidens, colonization, magicProgression, initialMagic }: { maiden: Maiden; initialLevel: number; onClose: () => void; selected: boolean; onCompare: () => void; onOpenResearch: () => void; onOpenSimulator: () => void; simulatorOpen: boolean; allMaidens: Maiden[]; colonization: ColonizationBonuses | undefined; magicProgression?: MagicProgression; initialMagic?: MagicPreview }) {
   const [level, setLevel] = useState(initialLevel);
   const [growth, setGrowth] = useState<GrowthCurveDataset | null>(null);
   const [growthError, setGrowthError] = useState("");
@@ -1045,7 +1049,7 @@ function DetailModal({ maiden, initialLevel, onClose, selected, onCompare, onOpe
             </section>
           </div>
         </div>
-        <MagicOrdnanceSection maidenId={maiden.id} items={maiden.magicOrdnance ?? []} selectors={maiden.magicSelectors} data={magicProgression} />
+        <MagicOrdnanceSection maidenId={maiden.id} items={maiden.magicOrdnance ?? []} selectors={maiden.magicSelectors} data={magicProgression} initialMagic={initialMagic} />
         <div className="detail-section detail-loadout-section"><div className="detail-loadout-heading"><h3>弹药</h3>{ammunitionRanks.length > 0 && <GenerationTabs selected={ammunitionRank} onSelect={setSelectedAmmunitionRank} label="弹药期数" available={ammunitionRanks} />}</div><AmmunitionList items={visibleAmmunition} grouped types={ammunitionTypes} /><div className="detail-craft-groups"><CraftCardGroup label="引擎" type="引擎" options={maiden.engineOptions} /><CraftCardGroup label="车体" type="车体" options={maiden.bodyOptions} /><CraftCardGroup label="装甲" type="装甲" options={maiden.armorOptions} /></div></div>
         {(maiden.profile || maiden.tankProfile) && <div className="profile-grid">{maiden.profile && <div><h3>人物档案</h3><p>{maiden.profile}</p></div>}{maiden.tankProfile && <div><h3>载具档案</h3><p>{maiden.tankProfile}</p></div>}</div>}
         <div className="bio-line">{[["画师", maiden.artist], ["声优", maiden.cv], ["生日", maiden.birthday], ["部门/阵营", maiden.department], ["职务", maiden.job]].filter(([, value]) => value).map(([label, value]) => <span key={label}><b>{label}</b>{value}</span>)}</div>
@@ -2440,7 +2444,7 @@ export default function Home() {
   const [sortKey, setSortKey] = useState<SortKey>("power");
   const [descending, setDescending] = useState(true);
   const [selectedTalentSort, setSelectedTalentSort] = useState("");
-  const [viewMode, setViewMode] = useState<"table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories" | "hunt">("cards");
+  const [viewMode, setViewMode] = useState<"table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories" | "hunt" | "magic">("cards");
   const [cardAtlasMode, setCardAtlasMode] = useState<CardAtlasMode>("avatars");
   const [atlasTeamWorkspace, setAtlasTeamWorkspace] = useState(createAtlasTeamWorkspace);
   const [cardAtlasSkinMode, setCardAtlasSkinMode] = useState<CardAtlasSkinMode>("merged");
@@ -2450,6 +2454,7 @@ export default function Home() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [limit, setLimit] = useState(48);
   const [detailId, setDetailId] = useState<number | null>(null);
+  const [atlasMagic, setAtlasMagic] = useState<MagicPreview>();
   const [simulatorId, setSimulatorId] = useState<number | null>(null);
   const [compareIds, setCompareIds] = useState<number[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -2472,6 +2477,7 @@ export default function Home() {
     ]).then(([maidens, research, equipment, technology, colonization]) => {
       if (cancelled) return;
       setDataset(maidens);
+      if (new URLSearchParams(window.location.search).get("view") === "magic") setViewMode("magic");
       setResearchData(research);
       setEquipmentData(equipment);
       setTechnologyData(technology);
@@ -2606,7 +2612,7 @@ export default function Home() {
     setViewMode("research");
     setTimeout(() => document.querySelector(".research-archive")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   }
-  function openView(mode: "table" | "cards" | "ratings" | "research" | "researchGraph" | "equipment" | "technology" | "tasks" | "items" | "terrains" | "base" | "stages" | "stories" | "hunt") {
+  function openView(mode: typeof viewMode) {
     setViewMode(mode);
     if (mode === "cards") setCardAtlasMode("avatars");
     setNavOpen(null);
@@ -2621,7 +2627,7 @@ export default function Home() {
       <a className="brand" href="#top" aria-label="钢舞姬战术档案库"><span className="brand-mark">W</span><span><small>STEEL MAIDEN ARCHIVE</small><strong>钢舞姬战术档案库</strong></span></a>
       <nav className="primary-navigation" aria-label="主要栏目">
         <div className="primary-nav-group" data-open={navOpen === "maidens"} onMouseEnter={() => setNavOpen("maidens")} onMouseLeave={() => setNavOpen((current) => current === "maidens" ? null : current)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setNavOpen((current) => current === "maidens" ? null : current); }}>
-          <button className={`primary-nav-trigger ${viewMode === "table" || viewMode === "cards" || viewMode === "ratings" || viewMode === "research" || viewMode === "researchGraph" || viewMode === "hunt" ? "active" : ""}`} type="button" aria-haspopup="menu" aria-controls="maiden-section-menu" aria-expanded={navOpen === "maidens"} onFocus={() => setNavOpen("maidens")} onClick={() => setNavOpen("maidens")}><span>钢舞姬</span><i aria-hidden="true">⌄</i></button>
+          <button className={`primary-nav-trigger ${viewMode === "table" || viewMode === "cards" || viewMode === "ratings" || viewMode === "research" || viewMode === "researchGraph" || viewMode === "hunt" || viewMode === "magic" ? "active" : ""}`} type="button" aria-haspopup="menu" aria-controls="maiden-section-menu" aria-expanded={navOpen === "maidens"} onFocus={() => setNavOpen("maidens")} onClick={() => setNavOpen("maidens")}><span>钢舞姬</span><i aria-hidden="true">⌄</i></button>
           <div className="primary-nav-menu" id="maiden-section-menu" role="menu" aria-label="钢舞姬">
             <button className={viewMode === "cards" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("cards")}><span><b>卡牌图鉴</b><small>卡面与头像集卡册，点击查看档案</small></span><i>01</i></button>
             <button className={viewMode === "table" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("table")}><span><b>属性表</b><small>全量属性、筛选、排序与对比</small></span><i>02</i></button>
@@ -2629,6 +2635,7 @@ export default function Home() {
             <button className={viewMode === "researchGraph" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("researchGraph")}><span><b>研发路线</b><small>纵览完整研发网络与分支</small></span><i>04</i></button>
             <button className={viewMode === "ratings" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("ratings")}><span><b>评分表</b><small>PVE、PVP 推荐等级与角色档案</small></span><i>05</i></button>
             <button className={viewMode === "hunt" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("hunt")}><span><b>狩猎任务</b><small>特许积分方案与多任务配队</small></span><i>06</i></button>
+            <button className={viewMode === "magic" ? "active" : ""} type="button" role="menuitem" onClick={() => openView("magic")}><span><b>魔改技能图鉴</b><small>查技能效果与可用钢舞姬</small></span><i>07</i></button>
           </div>
         </div>
         <div className="primary-nav-group" data-open={navOpen === "manual"} onMouseEnter={() => setNavOpen("manual")} onMouseLeave={() => setNavOpen((current) => current === "manual" ? null : current)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setNavOpen((current) => current === "manual" ? null : current); }}>
@@ -2694,6 +2701,7 @@ export default function Home() {
     {viewMode === "cards" && <CardAtlas rows={rows} pinnedIds={pinnedIds} allRows={dataset.rows} teamWorkspace={atlasTeamWorkspace} onTeamAction={(action) => setAtlasTeamWorkspace((current) => updateAtlasTeam(current, action))} mode={cardAtlasMode} skinMode={cardAtlasSkinMode} limit={limit} selectedTalents={filters.talents} onOpen={setDetailId} onLoadMore={(displayed) => setLimit((value) => Math.max(value, displayed) + 48)} onResetFilters={clearConditions} hasFilters={hasRegularConditions} />}
     {viewMode === "ratings" && <RatingTable maidens={dataset.rows} onOpenMaiden={setDetailId} />}
     {viewMode === "hunt" && <HuntLineups maidens={dataset.rows} />}
+    {viewMode === "magic" && <MagicSkillAtlas maidens={dataset.rows} onOpenMaiden={(id, trendId, level) => { setAtlasMagic({ trendId, level }); setDetailId(id); }} />}
 
     {viewMode === "research" && researchData && <ResearchWorkspace key={`research:${researchFocusId ?? "default"}`} data={researchData} maidens={dataset.rows} mode="research" focusId={researchFocusId} onOpenResearch={openResearchTree} manualHistory={manualResearchHistory} onManualHistoryChange={setManualResearchHistory} routeMode={researchRouteMode} onRouteModeChange={setResearchRouteMode} />}
     {viewMode === "researchGraph" && researchData && <ResearchWorkspace key="researchGraph" data={researchData} maidens={dataset.rows} mode="researchGraph" focusId={null} onOpenResearch={openResearchTree} manualHistory={manualResearchHistory} onManualHistoryChange={setManualResearchHistory} routeMode={researchRouteMode} onRouteModeChange={setResearchRouteMode} />}
@@ -2707,7 +2715,7 @@ export default function Home() {
     {viewMode === "base" && <BaseArchive />}
 
     {compareIds.length > 0 && <div className="compare-tray"><div className="tray-title"><span>VS</span><div><strong>双车对比</strong><small>{compareIds.length === 1 ? "再选择一辆钢舞姬" : "已准备好逐项比较"}</small></div></div><div className="tray-slots">{[0, 1].map((index) => { const maiden = comparison[index]; return maiden ? <button key={maiden.id} onClick={() => toggleCompare(maiden.id)}><span>{maiden.image && <img src={maiden.image} alt="" />}</span><b>{maiden.tank}</b><i>×</i></button> : <div key={index} className="empty-slot">＋ 选择车辆</div>; })}</div><button className="open-compare" disabled={compareIds.length < 2} onClick={() => setCompareOpen(true)}>开始比较 →</button></div>}
-    {detail && <DetailModal key={detail.id} maiden={detail} initialLevel={level} onClose={() => setDetailId(null)} selected={compareIds.includes(detail.id)} onCompare={() => toggleCompare(detail.id)} onOpenResearch={() => { setDetailId(null); openResearchTree(detail.id); }} onOpenSimulator={() => setSimulatorId(detail.id)} simulatorOpen={simulatorId === detail.id} allMaidens={dataset.rows} colonization={colonizationData?.rows[String(detail.id)]} magicProgression={dataset.magicProgression} />}
+    {detail && <DetailModal key={detail.id} maiden={detail} initialLevel={level} initialMagic={viewMode === "magic" ? atlasMagic : undefined} onClose={() => setDetailId(null)} selected={compareIds.includes(detail.id)} onCompare={() => toggleCompare(detail.id)} onOpenResearch={() => { setDetailId(null); openResearchTree(detail.id); }} onOpenSimulator={() => setSimulatorId(detail.id)} simulatorOpen={simulatorId === detail.id} allMaidens={dataset.rows} colonization={colonizationData?.rows[String(detail.id)]} magicProgression={dataset.magicProgression} />}
     {simulatorMaiden && equipmentData && technologyData && <LoadoutSimulator maiden={simulatorMaiden} equipment={equipmentData} technology={technologyData} colonization={colonizationData?.rows[String(simulatorMaiden.id)]} magic={dataset.magicProgression} attributeIcons={dataset.attributeIcons} onClose={() => setSimulatorId(null)} />}
     {compareOpen && <CompareModal maidens={comparison} onClose={() => setCompareOpen(false)} onRemove={toggleCompare} />}
     {chartKind && <AttributeChartWorkspace dataset={commanderSimulation.active&&commanderDataset?commanderDataset:dataset} initialFilters={filters} initialQuery={query} level={level} kind={chartKind} filterRows={mainFilterRows} onClose={() => setChartKind(null)} calculationLabel={commanderCaption} />}

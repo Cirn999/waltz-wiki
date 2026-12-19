@@ -22,8 +22,8 @@ assert.equal(equipmentAssessment(8, [...fill(ordinary, 6, 4), ...fill(null, 1, 4
 assert.equal(equipmentAssessment(8, [...fill(null, 1), ...fill(advanced, 10)], data), 0);
 
 const choice = (level) => ({ trendId: 1, level });
-for (let ordnance = 0; ordnance <= 10; ordnance++) {
-  for (let tactics = 0; tactics <= 10; tactics++) {
+for (let ordnance = 0; ordnance <= 11; ordnance++) {
+  for (let tactics = 0; tactics <= 11; tactics++) {
     const total = ordnance + 2 * tactics;
     const expected = total === 0 ? 0 : total < 5 ? 1 : total < 10 ? 2 : total < 15 ? 3 : total < 20 ? 4 : total < 25 ? 5 : 6;
     assert.equal(magicAssessment(choice(ordnance), choice(tactics)), expected);
@@ -40,4 +40,4 @@ for (const kind of ["equipment", "magic"]) {
     assert.equal(icon.subarray(1, 4).toString(), "PNG");
   }
 }
-console.log("Loadout assessments verified: equipment levels/empty slots/advanced bonus, all 121 magic combinations, 12 native PNG badges.");
+console.log("Loadout assessments verified: equipment levels/empty slots/advanced bonus, all 144 magic combinations, 12 native PNG badges.");

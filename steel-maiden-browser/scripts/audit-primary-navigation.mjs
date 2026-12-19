@@ -30,7 +30,7 @@ const maidenGroup = page.locator(".primary-nav-group").filter({ has: page.getByR
 await maidenGroup.locator(".primary-nav-trigger").hover();
 await maidenGroup.locator(".primary-nav-menu").waitFor();
 const maidenItems = await maidenGroup.locator(".primary-nav-menu b").allTextContents();
-assert.deepEqual(maidenItems, ["卡牌图鉴", "属性表", "研发配方", "研发路线", "评分表", "狩猎任务"]);
+assert.deepEqual(maidenItems, ["卡牌图鉴", "属性表", "研发配方", "研发路线", "评分表", "狩猎任务", "魔改技能图鉴"]);
 assert.deepEqual(await page.locator(".primary-nav-trigger > span").allTextContents(), ["钢舞姬", "手册", "关卡", "攻略链接"]);
 await maidenGroup.getByRole("menuitem", { name: /卡牌图鉴/ }).click();
 await page.locator(".cards-archive.archive-visible").waitFor();

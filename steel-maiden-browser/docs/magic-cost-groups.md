@@ -1,6 +1,6 @@
 # 魔改费用分组
 
-依据客户端每辆车的配方选择标签，而不是按稀有度或显示图纸推测。链路为 `CapsuleTypeInfo.group_b_ids → CapsuleFacultyTrainInfo` 的 type-12 条件 → `ConsumeGroupInfo`。774 位钢舞姬均已对应到辎械、战术各 1–10 级的真实配方，两种魔改的费用档位一致。
+依据客户端每辆车的配方选择标签，而不是按稀有度或显示图纸推测。链路为 `CapsuleTypeInfo.group_b_ids → CapsuleFacultyTrainInfo` 的 type-12 条件 → `ConsumeGroupInfo`。当前收录的钢舞姬均已对应到辎械、战术各 1–11 级的真实配方，两种魔改的费用档位一致。
 
 用户约定：低档用 `-`，中档无后缀，高档用 `+`。N1、N2 只有一个在用档位，分别记为 N1、N2；N3 两档按用户确认记为 N3、N3+。
 

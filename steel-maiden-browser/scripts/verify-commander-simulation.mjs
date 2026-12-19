@@ -46,7 +46,7 @@ const plz=cards.find(c=>c.id===9865);
 assert.equal(commanderPhase(plz,90,24,rules).number,1);
 assert.equal(commanderPhase(plz,90,25,rules).number,2);
 assert.equal(commanderPhase(plz,90,48,rules).number,3);
-for(const card of cards)for(const selector of Object.values(card.magicSelectors))for(const [phase,max]of [[1,3],[2,6],[3,10]])assert.equal(maximumCommanderMagic(magicPaths,selector,48,phase),max);
+for(const card of cards)for(const selector of Object.values(card.magicSelectors))for(const [phase,max]of [[1,3],[2,6],[3,11]])assert.equal(maximumCommanderMagic(magicPaths,selector,48,phase),max);
 
 const start=performance.now();
 const base=calculateCommanderSimulation({...request,commanderLevel:1,levels:[1]});

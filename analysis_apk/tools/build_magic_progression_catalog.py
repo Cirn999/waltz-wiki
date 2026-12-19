@@ -35,6 +35,7 @@ STAT_TAGS = {
     2901: "耐久", 2902: "火力", 2903: "穿甲", 2904: "装甲",
     2905: "命中", 2906: "回避", 2907: "隐蔽", 2908: "侦查",
 }
+MAGIC_LEVELS = range(1, 12)
 
 
 def main() -> None:
@@ -65,7 +66,7 @@ def main() -> None:
         if not (level_record and selector and mark and scout):
             continue
         level = level_record["values"][1] + 1
-        if not 1 <= level <= 10:
+        if level not in MAGIC_LEVELS:
             continue
         airborne = mark["values"][0] == 61
         prefix = { (17, False): 372834, (18, False): 372844,
@@ -114,7 +115,7 @@ def main() -> None:
                 progression[stage][vehicle][kind] = [
                     {"selectorId": selector_id, "levels": [levels[level] for level in sorted(levels)]}
                     for selector_id, levels in sorted(variants.items())
-                    if len(levels) == 10
+                    if len(levels) == len(MAGIC_LEVELS)
                 ]
 
     # The type-12 upgrade demand matches a tag in the card's CapsuleTypeInfo
@@ -157,7 +158,7 @@ def main() -> None:
         return result
 
     ordnance_bonuses = [
-        {"level": level, "bonuses": bonuses(51, level, 2953)} for level in range(1, 11)
+        {"level": level, "bonuses": bonuses(51, level, 2953)} for level in MAGIC_LEVELS
     ]
 
     styles = {row["arranged_style_id"]: row for row in parse_arranged_styles(CONFIG / "ArrangedStyleInfo.dat")}
@@ -179,7 +180,7 @@ def main() -> None:
         name_id = next((entry["value"] for entry in base["number_entries"] if entry["entry_id"] == 5), 0)
         icon = next((entry["value"] for entry in base["string_entries"] if entry["entry_id"] == 1), "")
         levels = []
-        for level in range(1, 11):
+        for level in MAGIC_LEVELS:
             raw = traits_for_growth_rule(growth[rule_id], level, feature)
             effects = []
             for item in style["items"]:
