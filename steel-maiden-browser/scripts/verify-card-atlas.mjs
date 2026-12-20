@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { cardNameLayout, cardRarityBackgrounds, orderedAtlasRows } from "../app/cardAtlasLayout.ts";
-import { cardCostFrames, cardCostStyle, cardCostSprites, cardRarityLeft } from "../app/cardAtlasCost.ts";
+import { cardCostFrames, cardCostStyle, cardRarityLeft } from "../app/cardAtlasCost.ts";
 
 const { rows } = JSON.parse(await fs.readFile(new URL("../public/data/maidens.json", import.meta.url), "utf8"));
 const original = rows.map((row) => row.id);
@@ -16,11 +16,8 @@ for (const row of rows) {
   for (const field of ["image", "nationIcon", "classIcon", "rarityIcon"]) if (row[field]) files.add(row[field]);
   const cost = cardCostStyle(row.magicCostGroup);
   assert.ok(cost, `Unknown medal cost: ${row.id} ${row.magicCostGroup}`);
-  const sprites = cardCostSprites(cost);
-  assert.equal(sprites.filter(sprite => sprite.role === "star").length, cost.tier);
-  assert.equal(sprites.filter(sprite => sprite.role === "modifier-sign").length, cost.modifier ? 1 : 0);
   assert.ok(Number.isFinite(cardRarityLeft(cost.metal, row.rarityIcon)));
-  for (const sprite of sprites) files.add(sprite.image);
+  files.add(cost.image);
   const layout = cardNameLayout(row.tank);
   assert.equal(layout.lines.join("").replace(/\s/gu, ""), row.tank.replace(/\s/gu, ""));
   assert.ok(layout.lines.length <= 2 && layout.fontSize > 0 && Number.isFinite(layout.fontSize));

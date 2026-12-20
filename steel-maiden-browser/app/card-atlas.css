@@ -1,4 +1,4 @@
-/* The approved raster design: slim WWII steel, shoulder board and service medal.
+/* The approved raster design: slim WWII steel, rarity insignia and embroidered rank patch.
    All face geometry uses the card's width so text and sprites scale together. */
 .card-atlas-mode-switch{display:inline-flex;gap:3px;padding:4px;border-radius:11px;background:#dfe5da}
 .card-atlas-mode-switch button{min-height:34px;padding:0 15px;border:0;border-radius:8px;background:transparent;color:#647168;font-size:12px;font-weight:800}
@@ -47,10 +47,7 @@
 /* Complete names rendered in the approved SimSun cold-white style. No device
    font lookup or synthesized replacement can change the shipped letterforms. */
 .atlas-card-face .atlas-person-image{position:static;display:block;width:auto;max-width:100%;max-height:100%;object-fit:contain;writing-mode:horizontal-tb;filter:none}
-/* Do not create a stacking context here: the fill sits below the frame (z3),
-   stars above it (z5), and the independent circular +/- plaque at z6–8. */
-.atlas-cost{position:absolute;inset:0;display:block;pointer-events:none}
-.atlas-card-face .atlas-cost-sprite{position:absolute;display:block;transform:translate(-50%,-50%);max-width:none;filter:none;pointer-events:none}
+.atlas-card-face .atlas-cost{z-index:5;filter:drop-shadow(0 .3cqw .35cqw #08070366)}
 .atlas-album-avatars{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));align-items:start;gap:20px 16px}
 .atlas-album-avatars .atlas-entry{display:flex;flex-direction:column;align-items:center;gap:6px;container-type:inline-size}
 .atlas-album-avatars .table-avatar.table-game-avatar{width:100%;height:auto;aspect-ratio:1;max-width:128px;flex:none;margin:0 auto}

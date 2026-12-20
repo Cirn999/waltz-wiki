@@ -59,7 +59,7 @@
     "verify:update-20261031": "node scripts/verify-update-20261031.mjs",
     "audit:card-coverage": "node scripts/audit-card-id-coverage.mjs",
     "verify:card-atlas": "node scripts/verify-card-atlas.mjs",
-    "prepare:card-cost-style": "node scripts/prepare-card-cost-assets.mjs",
+    "prepare:card-cost-style": "node scripts/prepare-card-ranks.mjs",
     "verify:card-cost-style": "node scripts/verify-card-cost-style.mjs",
     "audit:card-cost-style": "node scripts/audit-card-cost-style.mjs",
     "verify:card-name-layout": "node scripts/verify-card-name-layout.mjs",

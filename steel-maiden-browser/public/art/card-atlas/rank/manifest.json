@@ -1,0 +1,59 @@
+{
+  "canvas": {
+    "width": 1024,
+    "height": 1536
+  },
+  "frames": {
+    "copper": {
+      "image": "/art/card-atlas/rank/frame-copper.webp",
+      "shoulderX": 917,
+      "right": 965,
+      "bottom": 1468
+    },
+    "silver": {
+      "image": "/art/card-atlas/rank/frame-silver.webp",
+      "shoulderX": 913,
+      "right": 960,
+      "bottom": 1459
+    },
+    "gold": {
+      "image": "/art/card-atlas/rank/frame-gold.webp",
+      "shoulderX": 916.5,
+      "right": 965,
+      "bottom": 1459
+    }
+  },
+  "ranks": {
+    "N1": "/art/card-atlas/rank/n1.webp",
+    "N2": "/art/card-atlas/rank/n2.webp",
+    "N3": "/art/card-atlas/rank/n3.webp",
+    "N3+": "/art/card-atlas/rank/n3-plus.webp",
+    "N4-": "/art/card-atlas/rank/n4-minus.webp",
+    "N4": "/art/card-atlas/rank/n4.webp",
+    "N4+": "/art/card-atlas/rank/n4-plus.webp",
+    "N5-": "/art/card-atlas/rank/n5-minus.webp",
+    "N5": "/art/card-atlas/rank/n5.webp",
+    "N5+": "/art/card-atlas/rank/n5-plus.webp",
+    "N6-": "/art/card-atlas/rank/n6-minus.webp",
+    "N6": "/art/card-atlas/rank/n6.webp",
+    "N6+": "/art/card-atlas/rank/n6-plus.webp"
+  },
+  "rarities": {
+    "/art/rarities/kpsj-031.webp": {
+      "width": 19,
+      "height": 12,
+      "visibleCenterX": 9.5
+    },
+    "/art/rarities/kpsj-033.webp": {
+      "width": 19,
+      "height": 20,
+      "visibleCenterX": 9.5
+    },
+    "/art/rarities/kpsj-030.webp": {
+      "width": 19,
+      "height": 28,
+      "visibleCenterX": 9.5
+    }
+  },
+  "sourceSha256": "b4608efab8c8c249cdf18bd775e5df54ddb9e5a54cff2f6a35f32faa5d51f28f"
+}
