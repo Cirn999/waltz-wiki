@@ -1085,7 +1085,7 @@ await fs.writeFile(outputDataPath, JSON.stringify({ generatedAt: new Date().toIS
 // Skin availability follows client tags, not all conditional appearances.
 execFileSync(process.execPath, [path.join(appRoot, "scripts", "prepare-ammunition-efficiency.mjs")], { cwd: appRoot, stdio: "inherit", windowsHide: true });
 execFileSync(process.execPath, [path.join(appRoot, "scripts", "prepare-skins.mjs")], { cwd: appRoot, stdio: "inherit", windowsHide: true });
-execFileSync(process.env.PYTHON || "python", ["-X", "utf8", path.join(projectRoot, "analysis_apk", "tools", "build_maiden_quotes.py")], { cwd: projectRoot, stdio: "inherit", windowsHide: true });
+// prepare-stories.mjs generates quotes after the current stage and story avatars are available.
 // Match card artwork to the same native model configuration as the new catalog.
 execFileSync(process.execPath, [path.join(appRoot, "scripts", "prepare-card-framing.mjs")], { cwd: appRoot, stdio: "inherit", windowsHide: true });
 execFileSync(process.execPath, [path.join(appRoot, "scripts", "prepare-card-person-labels.mjs")], { cwd: appRoot, stdio: "inherit", windowsHide: true });

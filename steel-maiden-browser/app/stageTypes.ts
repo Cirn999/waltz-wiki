@@ -9,5 +9,5 @@ export type Enemy = { id: number; name: string; level: number; className: string
 export type StageNode = { id: number; name: string; fieldId: number; enemies: { id: number; position: number }[]; drops: string[]; dropScores: Record<string, ScoreRange[]>; income: NodeIncome; hasRewardConfig: boolean };
 export type TerrainEffect = { name: string; description: string; image: string };
 export type Terrain = { id: number; name: string; image: string; distances: number[]; distanceIcon: string; altitudes: number[]; altitudeIcon: string; effects: TerrainEffect[]; airEffects: TerrainEffect[] };
-export type Reward = { id: string; name: string; image: string; kind: string; slotName: string; slotIcon: string; outfit?: { capsuleId: number; headImage: string; baseSize: [number, number]; headSize: [number, number] } };
+export type Reward = { chestNumber?: number; id: string; name: string; image: string; kind: string; slotName: string; slotIcon: string; outfit?: { capsuleId: number; headImage: string; baseSize: [number, number]; headSize: [number, number] } };
 export type StageCatalog = { schemaVersion: number; categories: Category[]; maps: StageMap[]; nodes: Record<string, StageNode>; income: IncomeCatalog; enemies: Record<string, Enemy>; terrains: Record<string, Terrain>; rewards: Record<string, Reward>; meta: { sourceNodes: number } };

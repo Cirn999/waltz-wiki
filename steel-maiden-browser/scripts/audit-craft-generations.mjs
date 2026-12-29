@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 const baseUrl = process.argv[2] || "http://127.0.0.1:3000";
 const catalog = JSON.parse(await fs.readFile(new URL("../public/data/maidens.json", import.meta.url), "utf8"));
 const categories = ["engineOptions", "bodyOptions", "armorOptions"];
-const maiden = catalog.rows.find((row) => row.implemented && categories.every((key) => [1, 2, 3].every((rank) => row[key].some((option) => option.rank === rank))));
+const maiden = catalog.rows.find((row) => row.implemented && row.bodyOptions.some(item => item.rank === 4) && categories.every((key) => [1, 2, 3].every((rank) => row[key].some((option) => option.rank === rank))));
 if (!maiden) throw new Error("No maiden has first-, second-, and third-generation engine, body, and armor crafts");
 
 const playwrightRoot = path.join(process.env.LOCALAPPDATA ?? "", "ms-playwright");
@@ -45,8 +45,10 @@ try {
     const group = groups.nth(index);
     const category = categories[index];
     const label = ["引擎", "车体", "装甲"][index];
-    for (const rank of [3, 1, 2]) {
-      if (rank !== 3) await group.getByRole("button", { name: `${label}期数：${rank}期` }).click();
+    const ranks = [...new Set(maiden[category].map(item => item.rank))].sort((a,b) => b-a);
+    if (await group.locator(".technology-generation-tabs button").count() !== ranks.length) throw new Error(label + " rank options");
+    for (const rank of ranks) {
+      if (rank !== ranks[0]) await group.getByRole("button", { name: `${label}期数：${rank}期` }).click();
       const expected = maiden[category].filter((option) => option.rank === rank);
       const cards = group.locator(".craft-card");
       if (await cards.count() !== expected.length) throw new Error(`${label} ${rank}期 card count is incorrect`);
@@ -56,7 +58,7 @@ try {
       if (await selected.getAttribute("aria-pressed") !== "true") throw new Error(`${label} ${rank}期 icon is not active`);
     }
   }
-  console.log(`Craft generations work for ${maiden.tank} (#${maiden.id}): default 3期; independent engine/body/armor switching to 1期 and 2期.`);
+  console.log(`Craft generations work for ${maiden.tank} (#${maiden.id}): highest rank by default, independent switching through every available generation.`);
 } finally {
   await browser.close();
 }

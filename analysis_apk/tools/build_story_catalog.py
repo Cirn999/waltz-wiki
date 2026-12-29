@@ -49,6 +49,21 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(',',':'))+'\n', 'utf-8')
 
 
+def static_story_model(mid):
+    """Resolve an explicit hotfix RMC sheet that postdates the reviewed model list."""
+    roots = [ROOT / path for path in ('patch/_1.18', 'Resources', 'package/preinitial')]
+    model = next((r/'modelConfig'/f'{mid}.rmc' for r in roots if (r/'modelConfig'/f'{mid}.rmc').is_file()), None)
+    if model:
+        sheets = set(re.findall(rb'[a-zA-Z0-9_-]+__200(?=\x00)', model.read_bytes()))
+        if len(sheets) == 1:
+            sheet = sheets.pop().decode('ascii')
+            for root in roots:
+                folder = root/'char'/sheet.removesuffix('__200')
+                if all((folder/(sheet+ext)).is_file() for ext in ['.plist', '.pn_']):
+                    return {'kind': 'static', 'folder': folder.relative_to(ROOT), 'sheet': sheet}
+    raise ValueError(f'Review missing or ambiguous story portrait for model {mid}')
+
+
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     ART.mkdir(parents=True, exist_ok=True)
@@ -95,7 +110,7 @@ def build():
         avatar = ui(icon_code)
         image = ''
         if mid:
-            source = visual[mid]
+            source = visual.get(mid) or static_story_model(mid)
             if source['kind']=='static':
                 key=str(mid)
                 target=ART/(key+'.webp')

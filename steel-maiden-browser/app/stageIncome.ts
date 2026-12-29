@@ -6,6 +6,7 @@ type IncomeVariant = { groupId: number; amount: IncomeAmount; minProgress: numbe
 export type NodeIncome = { sources: { poolId: number; minScore: number; maxScore: number; guaranteedTable: boolean }[]; dynamic: boolean; serverExperience?: boolean };
 export type IncomeCatalog = {
   resources: { key: string; name: string; image: string }[];
+  maxProgress: number;
   progress: { value: number; label: string }[];
   assessments: { score: number; name: string; grade: string; win: boolean }[];
   pools: Record<string, { deterministic: boolean; variants: IncomeVariant[] }>;
@@ -23,7 +24,7 @@ export function incomeAssessments(catalog: IncomeCatalog) {
 export function normalizeIncomeSettings(value: unknown, catalog: IncomeCatalog): IncomeSettings {
   const raw = value && typeof value === "object" ? value as Partial<IncomeSettings> : {};
   // An older, more precise progress value is safely folded into its reward tier.
-  const progress = typeof raw.progress === "number" && Number.isInteger(raw.progress) && raw.progress >= 0 && raw.progress <= 104
+  const progress = typeof raw.progress === "number" && Number.isInteger(raw.progress) && raw.progress >= 0 && raw.progress <= catalog.maxProgress
     ? catalog.progress.reduce((p, option) => option.value <= raw.progress! ? Math.max(p, option.value) : p, 0) : 0;
   const selected = catalog.assessments.find((a) => a.win && a.score === raw.score);
   const score = incomeAssessments(catalog).find((a) => a.grade === selected?.grade)?.score ?? DEFAULT_INCOME_SETTINGS.score;

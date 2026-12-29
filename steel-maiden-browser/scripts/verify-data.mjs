@@ -37,6 +37,9 @@ const missingArt = records.filter((record) => !record.image);
 const headRecords = records.filter((record) => record.headImage);
 const missingHeads = records.filter((record) => !record.headImage);
 const losat = records.find((record) => record.tank === "LOSAT");
+const ammoGun = (id, ammo) => records.find(row => row.id === id)?.allAmmunition.find(o => o.id === ammo)?.weaponName;
+if (ammoGun(7491, 5208) !== "12.8cm KwK 44 L/55" || ammoGun(7491, 5107) !== "75mm StuK40 L/48" ||
+    ammoGun(6046, 5687) !== "75mm KwK37 L/24") throw new Error("Vehicle-specific gun or ammunition mapping changed");
 const t39 = records.find((record) => record.tank === "T39");
 const mu = records.find((record) => record.person === "缪");
 const alisa = records.find((record) => record.tank === "艾丽莎" || record.person === "艾丽莎");
@@ -307,10 +310,10 @@ if (
   !losat ||
   !t39 ||
   t39.engineOptions.length !== 3 ||
-  t39.bodyOptions.length !== 5 ||
+  t39.bodyOptions.length !== 7 ||
   t39.armorOptions.length !== 18 ||
   resistanceProfileCount(t39.engineOptions) !== 1 ||
-  resistanceProfileCount(t39.bodyOptions) !== 2 ||
+  resistanceProfileCount(t39.bodyOptions) !== 3 ||
   talentNames.join("|") !== talentFacets.join("|") ||
   ammunition.length !== expectedAmmunitionCount ||
   ammunitionWithoutImages.length ||

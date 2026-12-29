@@ -5,9 +5,9 @@ const publicRoot = new URL("../public/", import.meta.url);
 const data = JSON.parse(await readFile(new URL("data/base-catalog.json", publicRoot), "utf8"));
 const b = id => data.buildings.find(x => x.id === id);
 assert.equal(data.schemaVersion, 2);
-assert.deepEqual(data.buildings.map(x => [x.id, x.maxLevel]), [[18501,20],[18503,16],[18504,16],[18505,8],[18506,7],[18507,7],[18508,3],[18509,3]]);
+assert.deepEqual(data.buildings.map(x => [x.id, x.maxLevel]), [[18501,23],[18503,16],[18504,16],[18505,8],[18506,7],[18507,7],[18508,3],[18509,3]]);
 assert.deepEqual(data.buildings.map(x => [x.x,x.y]), [[480,270],[640,190],[640,350],[320,190],[160,270],[800,270],[320,350],[750,435]]);
-assert.equal(data.buildings.flatMap(x => x.upgrades).length,80);
+assert.equal(data.buildings.flatMap(x => x.upgrades).length,83);
 for (const building of data.buildings) {
   assert.equal(building.upgrades.length,building.maxLevel);
   assert.deepEqual(building.upgrades.map(u=>[u.from,u.to]), Array.from({length:building.maxLevel},(_,i)=>[i,i+1]));
@@ -24,8 +24,8 @@ const stationSecond=b(18506).upgrades[1];
 assert.equal(stationSecond.seconds,480);
 assert.equal(stationSecond.costs.find(c=>c.name==="银币").amount,6000);
 assert.deepEqual(b(18507).effects.map(e=>e.values["37353"]),[6,8,10,12,14,16,18]);
-assert.equal(b(18501).effects.at(-1).values["17"],600);
-assert.equal(b(18501).effects.at(-1).values["18"],45);
+assert.deepEqual(b(18501).effects.slice(-4).map(row => row.values["17"]),[600,625,655,680]);
+assert.equal(b(18501).effects.at(-1).values["18"],46);
 assert(b(18509).upgrades[0].requirements.includes("死水姬务段 ≥ 2级"));
 assert.deepEqual(data.port.levels.map(l=>l.slots),[5,6,7,8,10,11,12,12]);
 assert.deepEqual(data.port.levels.map(l=>l.silverRefreshCosts.length),[3,4,5,6,7,8,9,10]);
@@ -114,4 +114,4 @@ assert(!("level" in sixty),"禁止再次把购买前置输出成不加区分的�
 const component=await readFile(new URL("../app/BaseArchive.tsx",import.meta.url),"utf8");
 assert(!component.includes("最低军港"));
 
-console.log(JSON.stringify({buildings:8,upgrades:80,military:96,portGoods:131,verifiedImages:images.size,publicRoot:fileURLToPath(publicRoot)}));
+console.log(JSON.stringify({buildings:8,upgrades:83,military:96,portGoods:131,verifiedImages:images.size,publicRoot:fileURLToPath(publicRoot)}));

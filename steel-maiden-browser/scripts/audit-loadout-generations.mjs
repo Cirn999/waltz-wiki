@@ -10,8 +10,8 @@ const baseUrl = process.argv[2] || "http://localhost:3100";
 const catalog = JSON.parse(await fs.readFile(new URL("../public/data/maidens.json", import.meta.url), "utf8"));
 const technology = JSON.parse(await fs.readFile(new URL("../public/data/technology-catalog.json", import.meta.url), "utf8"));
 const fields = ["allAmmunition", "bodyOptions", "engineOptions", "armorOptions"];
-const maiden = catalog.rows.find((row) => fields.every((field) => [1, 2, 3].every((rank) => row[field].some((item) => item.rank === rank))));
-assert.ok(maiden, "fixture must offer all three generations in all four pickers");
+const maiden = catalog.rows.find((row) => row.implemented && row.id === 9812 && row.bodyOptions.some(item => item.rank === 4) && fields.every((field) => [1, 2, 3].every((rank) => row[field].some((item) => item.rank === rank))));
+assert.ok(maiden, "Maus II must offer four hull generations and the previous three ranks in all pickers");
 const playwrightRoot = path.join(process.env.LOCALAPPDATA ?? "", "ms-playwright");
 const executablePath = (await fs.readdir(playwrightRoot, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory() && entry.name.startsWith("chromium_headless_shell-"))
@@ -35,7 +35,7 @@ async function checkIcons(tabs) {
       contentHeight: cell.height - [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth].reduce((sum, value) => sum + parseFloat(value), 0),
     };
   }));
-  assert.equal(measurements.length, 3);
+  assert.ok(measurements.length >= 3);
   for (const item of measurements) {
     assert.ok(Math.abs(item.width - 18) < 0.1, "each chevron must use the same 18px width as detail view");
     assert.ok(Math.abs(item.width / item.height - item.aspectRatio) < 0.01, "sprite must preserve aspect ratio");
@@ -57,7 +57,7 @@ try {
   await page.locator(`tbody tr[data-maiden-id="${maiden.id}"] .table-avatar`).click();
   const detailIcons = await checkIcons(page.locator(".detail-loadout-heading .technology-generation-tabs"));
   for (const group of await page.locator(".craft-type-group .technology-generation-tabs").all()) {
-    assert.deepEqual(await checkIcons(group), detailIcons);
+    assert.deepEqual((await checkIcons(group)).slice(0, 3), detailIcons.slice(0, 3));
   }
   await page.locator(".detail-modal .detail-actions button", { hasText: "配装模拟" }).click();
   const results = [];
@@ -69,15 +69,17 @@ try {
       const dialog = page.locator(".sim-dialog");
       const tabs = dialog.locator(".sim-picker-ranks");
       const geometry = await checkIcons(tabs);
-      assert.deepEqual(geometry, detailIcons, "picker and detail must share identical icon geometry");
-      for (const rank of [1, 2, 3]) {
+      assert.deepEqual(geometry.slice(0, 3), detailIcons.slice(0, 3), "picker and detail must share identical icon geometry");
+      const source = maiden[fields[["弹药", "车体", "引擎", "装甲"].indexOf(label)]];
+      const ranks = [...new Set(source.map(item => item.rank))];
+      assert.equal(geometry.length, ranks.length);
+      for (const rank of ranks) {
         const button = tabs.getByRole("button", { name: `${label}期数：${rank}期` });
         await button.click();
         assert.equal(await button.getAttribute("aria-pressed"), "true");
         assert.equal(await tabs.locator("button.active").count(), 1);
         const options = await dialog.locator("div.sim-option > button:first-child small").allTextContents();
         assert.ok(options.length && options.every((text) => text.startsWith(`${rank}期`)), "phase switching must still filter the craft list");
-        const source = maiden[fields[["弹药", "车体", "引擎", "装甲"].indexOf(label)]];
         const cards = await dialog.locator(".sim-option-craft").evaluateAll((elements) => elements.map((element) => ({
           id: Number(element.dataset.craftId),
           name: element.querySelector(".sim-craft-copy strong").textContent,
@@ -92,7 +94,7 @@ try {
           const item = source.find((candidate) => candidate.id === card.id);
           assert.ok(item);
           assert.equal(card.name, item.name);
-          assert.deepEqual(card.stats.map((stat) => stat.label).sort(), item.stats.filter((stat) => label !== "弹药" || !stat.key.startsWith("射程")).map((stat) => `${stat.key} ${stat.value}`).sort(), "picker must expose every detail attribute, including negative and auxiliary stats");
+          assert.deepEqual(card.stats.map((stat) => stat.label).sort(), item.stats.map((stat) => `${stat.key} ${stat.value}`).sort(), "picker must expose every detail attribute, including negative and auxiliary stats");
           assert.ok(card.stats.every((stat) => stat.text === Number(stat.label.split(" ").at(-1)).toLocaleString("zh-CN")));
           const nativeTraits = findCraftTech(technology, { "弹药": "主炮", "车体": "车体", "引擎": "引擎", "装甲": "防护" }[label], item.id, item.rank)?.node.traits ?? [];
           assert.deepEqual(card.effects, (label === "弹药" ? item.effects : item.resistanceDetails).map((effect) => ({ name: effect.name, image: effect.image || "", description: (effect.description || nativeTraits.find((trait) => trait.name === effect.name)?.description || "").trim() })), "picker must preserve detail trait names, icons and client descriptions");

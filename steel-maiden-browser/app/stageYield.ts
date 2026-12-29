@@ -2,11 +2,11 @@ import { mergeScoreRanges, sumIncome } from "./stageIncome.ts";
 import type { IncomeResult, ScoreRange } from "./stageIncome.ts";
 import type { Reward, StageCatalog, StageMap } from "./stageTypes.ts";
 
-export type YieldEquipment = Reward & { ranges: ScoreRange[] };
+export type YieldDrop = Reward & { ranges: ScoreRange[] };
 export type StageYieldRow = {
   map: StageMap; number: number; fuel: number; income: IncomeResult;
   silver: number; codons: number; silverPerFuel: number | null; codonsPerFuel: number | null;
-  equipment: YieldEquipment[];
+  equipment: YieldDrop[]; drops: YieldDrop[];
 };
 export type YieldSortKey = "number" | "fuel" | "silver" | "codons" | "silverPerFuel" | "codonsPerFuel";
 
@@ -16,12 +16,15 @@ export function buildStageYieldRows(catalog: StageCatalog, nodeIncome: Record<st
     const nodes = map.nodes.map((id) => catalog.nodes[id]);
     const income = sumIncome(map.nodes.map((id) => nodeIncome[id]));
     const fuel = map.entryCosts.filter((cost) => cost.fundId === 4).reduce((sum, cost) => sum + cost.amount, 0);
-    const equipment = [...new Set(nodes.flatMap((node) => node.drops))]
-      .filter((id) => catalog.rewards[id]?.kind === "装备")
-      .map((id) => ({ ...catalog.rewards[id], ranges: mergeScoreRanges(nodes.flatMap((node) => node.dropScores[id] ?? [])) }));
+    const possible = [...new Set(nodes.flatMap((node) => node.drops))]
+      .map((id) => catalog.rewards[id])
+      .filter((item) => item?.kind === "装备" || item?.chestNumber)
+      .map((item) => ({ ...item, ranges: mergeScoreRanges(nodes.flatMap((node) => node.dropScores[item.id] ?? [])) }));
+    const equipment = possible.filter((item) => item.kind === "装备");
+    const drops = equipment.length ? equipment : possible;
     const [, silver, codons] = income.amount;
     return { map, number: Number(map.code), fuel, income, silver, codons,
-      silverPerFuel: fuel > 0 ? silver / fuel : null, codonsPerFuel: fuel > 0 ? codons / fuel : null, equipment };
+      silverPerFuel: fuel > 0 ? silver / fuel : null, codonsPerFuel: fuel > 0 ? codons / fuel : null, equipment, drops };
   }).sort((a, b) => a.number - b.number || a.map.id - b.map.id);
 }
 
@@ -30,7 +33,7 @@ export function filterStageYieldRows(rows: StageYieldRow[], equipmentIds: string
   const selected = new Set(equipmentIds);
   const text = query.trim().toLocaleLowerCase();
   return rows.filter((row) => (!selected.size || row.equipment.some((item) => selected.has(item.id)))
-    && (!text || `捷径${row.number} ${row.map.name} ${row.equipment.map((item) => `${item.name} ${item.slotName}`).join(" ")}`.toLocaleLowerCase().includes(text)));
+    && (!text || `捷径${row.number} ${row.map.name} ${row.drops.map((item) => `${item.name} ${item.chestNumber ? `${item.chestNumber}号宝箱` : item.slotName}`).join(" ")}`.toLocaleLowerCase().includes(text)));
 }
 
 export function sortStageYieldRows(rows: StageYieldRow[], key: YieldSortKey, descending: boolean): StageYieldRow[] {

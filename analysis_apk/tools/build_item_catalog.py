@@ -13,6 +13,7 @@ from build_task_catalog import clean
 from stage_requirements import parse_cooldowns
 from item_timed_effects import guaranteed_cooldowns, timed_effect_index, describe_timed_effects
 from item_exchanges import build_exchanges
+from item_collections import collections_catalog
 
 PUBLIC = ROOT/'steel-maiden-browser/public'
 OUTPUT = PUBLIC/'data/item-catalog.json'
@@ -90,6 +91,9 @@ def build(check=False):
     for rule in rules.values():
         for i in consumed(rule):
             if i['item_type'] == 0: spending[i['values'][0]].append(rule)
+    # The handbook covers topology collection effects, excluding shop offers.
+    commodities = {key: c for key, c in commodities.items()
+                   if not text(c['field_20']).startswith(('拓扑因子', '四期研究礼包'))}
     products = defaultdict(set)
     for c in commodities.values():
         if text(c['field_20']): products[c['field_58']].add(text(c['field_20']))
@@ -242,12 +246,13 @@ def build(check=False):
                 'saleAwardTableIds': [tid for r in sale_rules for tid in r['field_c8']],
                 'saleDemandGroups': [demands[did] for r in sale_rules for did in r['field_98']],
                 'awardTableIds': [t for r in gift for t in r['field_c8']]}})
+    collections = collections_catalog(rows, rules, tables, pools, groups, cooldowns, consumed, stages)
     assets.close()
     assert {r['id'] for r in rows} == item_ids
     # Native tm-001 is deliberately transparent, not a missing replacement icon.
     assert [r['id'] for r in rows if not r['image']] == [4229]
     assert all(r['name'] for r in rows)
-    return {'schemaVersion': 1, 'items': rows, 'exchanges': exchanges, 'sources': sources,
+    return {'schemaVersion': 1, 'items': rows, 'collections': collections, 'exchanges': exchanges, 'sources': sources,
         'audit': {'count': len(rows), 'missingImages': sorted(assets.missing),
             'saleCount': sum(r['sale'] is not None for r in rows),
             'saleTagWithoutRecipe': [r['id'] for r in rows if r['id'] not in (4445, 4446) and 1701 in r['source']['tags'] and not r['sale']]}}

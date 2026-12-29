@@ -54,7 +54,8 @@ for (const maiden of maidens) {
   records.set(maiden.id, record);
 }
 assert.deepEqual(coverage, index.coverage);
-assert.equal(storyCount, 19);
+assert.equal(storyCount, 20);
+assert.equal(records.get(8431).recruitmentStory.scriptId, 20762);
 for (const [id, scriptId, count, start, end] of [
   [9879, 20760, 45, "夏威夷", "放心交给我"],
   [9838, 20761, 45, "", "夏日休假"],

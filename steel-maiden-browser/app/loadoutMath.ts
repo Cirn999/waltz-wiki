@@ -12,13 +12,13 @@ export type SimStatKey = (typeof simStats)[number]["key"];
 export type SimColonizationKey = Exclude<SimStatKey, "stealth" | "recon">;
 export type SimStat = { key: string; value: number; effectType: number };
 export type SimGradeKey = "fireproof" | "homogeneity" | "coverage";
-export type SimCraft = { id: number; name: string; rank: number; image: string; stats: SimStat[]; effects?: { name: string; description: string; image: string }[]; resistanceDetails?: { name: string; image: string }[]; efficiency?: AmmoEfficiencyValues };
+export type SimCraft = { weaponName?: string; id: number; name: string; rank: number; image: string; stats: SimStat[]; effects?: { name: string; description: string; image: string }[]; resistanceDetails?: { name: string; image: string }[]; efficiency?: AmmoEfficiencyValues };
 export type SimAmmo = SimCraft & { type: string; typeImage: string };
 export type SimEquipmentLevel = { level: number; fundId: number; icon: string; stats: SimStat[]; hiddenStats?: Partial<Record<SimGradeKey, number>>; effects: { skillId?: number; name: string; value: number; description: string }[] };
 export type SimEquipmentFamily = { id: string; name: string; slotTag: number; advanced: boolean; icon: string; typeIcon: string; levels: SimEquipmentLevel[] };
 export type SimEquipmentData = { slots: { tag: number; name: string; icon: string; vehicleKind: string }[]; families: SimEquipmentFamily[] };
 export type SimResearchAttribute = { propertyId: number; effectType: number; value: number };
-export type SimTechBlock = { id: string; category: string; secondary: string; generation: number; iconCode?: string; nodes: { craftId: number; name: string; x: number; image: string; unlockCommanderLevel?: number; researchAttributes?: SimResearchAttribute[]; traits?: { name: string; description: string }[] }[]; levels: { level: number; commanderLevel?: number | null; unlockCommanderLevel?: number; attributes: { propertyId: number; effectType: number; name: string; value: number }[] }[] };
+export type SimTechBlock = { id: string; category: string; secondary: string; generation: number; minVehiclePhase: number; icon?: string; iconCode?: string; nodes: { craftId: number; name: string; x: number; image: string; unlockCommanderLevel?: number; researchAttributes?: SimResearchAttribute[]; traits?: { name: string; description: string }[] }[]; levels: { level: number; commanderLevel?: number | null; unlockCommanderLevel?: number; attributes: { propertyId: number; effectType: number; name: string; value: number }[] }[] };
 export type SimTechData = { blocks: SimTechBlock[]; categories: { name: string; secondary: string[] }[]; commanderLimits?: { version: number; maximumRequiredLevel: number; researchRuleCount: number; magicRuleCount: number } };
 export type SimMagicSkill = { trendId: number; name: string; image: string };
 export type SimOrdnanceSkill = SimMagicSkill & { levels: { level: number; timing: string; effect: string; condition: string }[] };
@@ -137,10 +137,9 @@ export function craftGeneration(data: SimTechData, category: string, craft: SimC
 }
 
 export function craftLockReason(maiden: SimMaiden, data: SimTechData, tech: SimTechLevels, category: string, craft: SimCraft, level: number) {
-  const generation = craftGeneration(data, category, craft);
-  if (generation > starCount(level)) return `${level}级仅开放${starCount(level)}期科技`;
   const unlock = findCraftTech(data, category, craft.id, craft.rank);
   if (!unlock) return "未找到对应科技节点";
+  if (unlock.block.minVehiclePhase > starCount(level)) return `需要钢舞姬达到${unlock.block.minVehiclePhase}代`;
   if ((tech[unlock.block.id] ?? 0) < unlock.requiredLevel) return `${unlock.block.secondary}·${craft.rank}期科技需要${unlock.requiredLevel}级`;
   return "";
 }
@@ -201,7 +200,7 @@ export function normalizeSimConfig(maiden: SimMaiden, config: SimConfig, equipme
     const allowed = family && equipment.slots.some((item) => item.tag === family.slotTag && item.icon === maiden.slotDetails[index]?.image);
     return allowed ? { familyId: family.id, level: clampLevel(slot.level, family.levels[0]?.level ?? 1, family.levels.at(-1)?.level ?? 10) } : { familyId: null, level: 1 };
   });
-  const scout = technologies.blocks.filter((block) => block.secondary === "综合索敌" && block.generation <= starCount(next.level)).reduce((total, block) => total + (tech[block.id] ?? 0), 0);
+  const scout = technologies.blocks.filter((block) => block.secondary === "综合索敌" && block.minVehiclePhase <= starCount(next.level)).reduce((total, block) => total + (tech[block.id] ?? 0), 0);
   for (const kind of ["ordnance", "tactics"] as const) {
     const available = kind === "ordnance" ? maiden.magicOrdnance : magic?.tactics ?? [];
     if (!available.some((item) => item.trendId === next[kind].trendId)) next[kind] = { trendId: null, level: 0 };

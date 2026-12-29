@@ -1,4 +1,4 @@
-"""Export default weapon names and permanent bonuses from researched crafts.
+"""Export default and ammunition-specific weapon names and permanent bonuses from researched crafts.
 
 SkillGrowthTemplateInfo's second field is the faculty display-name string ID
 (GetSkillFacultyName), despite the legacy decoder's `skill_id` field name.
@@ -9,7 +9,7 @@ import argparse
 import json
 from pathlib import Path
 
-from decode_configs import (config_path, parse_capsule_phases, parse_crafts,
+from decode_configs import (config_path, parse_capsule_phases, parse_crafts, parse_capsule_faculty_trains,
                             parse_faculty_extend_links, parse_faculty_trend_groups,
                             parse_string_table)
 from inspect_magic_ordnance import parse_growth
@@ -41,8 +41,21 @@ def build(check=False):
         if check: assert target.get(key) == value, (target.get('id', target.get('craftId')), key)
         else: target[key] = value
 
+    # Vehicle upgrade phase is independent of the technology tab number.
+    # Training rows for both generation III and IV hulls accept phase 3.
+    phases_by_craft = {}
+    for training in parse_capsule_faculty_trains(config_path('CapsuleFacultyTrainInfo.dat')):
+        for change in training['trend_changes']:
+            for group in change['ratio_groups']:
+                if group['category_id'] not in (3, 4, 5, 6):
+                    continue
+                for cid in group['trend_ids']:
+                    phases_by_craft.setdefault(cid, set()).update(training['group_c_values'])
     node_count = 0
     for block in technology['blocks']:
+        minima = {min(phases_by_craft[n['craftId']]) for n in block['nodes'] if phases_by_craft.get(n['craftId'])}
+        assert len(minima) <= 1, ('Different vehicle phase requirements in block', block['id'], minima)
+        assign(block, 'minVehiclePhase', next(iter(minima), block['generation']))
         for node in block['nodes']:
             craft = crafts.get(node['craftId'])
             assert not craft or len(craft['levels']) == 2, ('Multi-level research requires explicit UI support', node['craftId'])
@@ -79,6 +92,16 @@ def build(check=False):
             '常规航空穿甲弹': '机炮弹' if '机炮弹' in maiden['ammo'] else '航空火炮弹',
         }[weapon]
         assign(maiden, 'baseAmmunition', {'name': names[0], 'type': ammo_type})
+
+        # A single card may use different guns for different ammunition trends.
+        category = next(c['limit_config'] for c in phases[(maiden['id'], 1)]['faculty_categories'] if c['category_id'] == 3)
+        trends = {t['trend_id']: t for t in groups[category['field_0']]['items']}
+        for ammo in maiden['allAmmunition'] + maiden['ammunition']:
+            trend = trends[ammo['id']]
+            weapons = {strings[growth[t]['skill_id']].split('|')[-1] for e in expand(trend)
+                       for t in e['group_a_ids'] if t in growth and strings.get(growth[t]['skill_id'])}
+            assert len(weapons) == 1, (maiden['id'], ammo['id'], weapons)
+            assign(ammo, 'weaponName', next(iter(weapons)))
 
     assert next(m for m in archive['rows'] if m['id'] == 9865)['baseAmmunition']['name'] == '155mm|试验型榴弹炮|试验型炮体'
     if not check:

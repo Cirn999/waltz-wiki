@@ -7,16 +7,35 @@ const data = JSON.parse(await fs.readFile(new URL("../public/data/stage-catalog.
 function nodeIncome(settings) { return Object.fromEntries(Object.values(data.nodes).map((node) => [node.id, calculateNodeIncome(node.income, data.income, settings)])); }
 const native = nodeIncome({ progress: 96, score: 92 });
 const rows = buildStageYieldRows(data, native);
-assert.equal(rows.length, 28);
-assert.deepEqual(rows.map((row) => row.number), Array.from({ length: 28 }, (_, i) => i + 1));
+assert.equal(rows.length, 36);
+assert.deepEqual(rows.map((row) => row.number), Array.from({ length: 36 }, (_, i) => i + 1));
 assert.deepEqual(rows[0].income.amount, [2935, 18750, 186]);
 assert.equal(rows[0].fuel, 41);
 assert.equal(rows[0].silverPerFuel, 18750 / 41);
 assert.equal(rows[0].codonsPerFuel, 186 / 41);
-assert.deepEqual(rows.at(-1).income.amount, [12890, 82750, 564]);
-assert.equal(rows.at(-1).fuel, 65);
+assert.deepEqual(rows[27].income.amount, [12890, 82750, 564]);
+assert.equal(rows[27].fuel, 65);
+assert.deepEqual(rows.at(-1).income.amount, [13825, 91250, 150]);
+assert.equal(rows.at(-1).fuel, 67);
 const equipment = new Set(rows.flatMap((row) => row.equipment.map((item) => item.id)));
-assert.equal(equipment.size, 78);
+assert.equal(equipment.size, 122);
+assert.deepEqual(rows.slice(32).map(row => row.drops.map(item => item.chestNumber)), [
+  [1, 2, 3], [4, 5, 6], [7, 8, 9], [3, 6, 9, 10, 11, 12],
+]);
+const handbook = JSON.parse(await fs.readFile(new URL("../public/data/item-catalog.json", import.meta.url), "utf8"));
+for (const row of rows.slice(32)) {
+  assert.equal(row.equipment.length, 0);
+  for (const item of row.drops) {
+    const chest = handbook.collections.boxes.find(box => box.number === item.chestNumber);
+    assert.equal(item.id, "fund:" + chest.id);
+    assert.ok(item.image);
+    assert.deepEqual(item.ranges, [[92,100]]);
+  }
+}
+assert.deepEqual(filterStageYieldRows(rows, [], "历史遗物箱").map(r => r.number), [33,36]);
+assert.deepEqual(filterStageYieldRows(rows, [], "宝箱").map(r => r.number), [33,34,35,36]);
+const mixed = { ...rows[0].map, nodes: [...rows[0].map.nodes, ...rows[35].map.nodes] };
+assert.deepEqual(buildStageYieldRows({ ...data, maps: [mixed] }, native)[0].drops, rows[0].equipment);
 assert.deepEqual(rows[0].equipment.filter((item) => item.name === "强化火药").map((item) => item.slotName).sort(), ["改装", "炮座"].sort());
 for (const row of rows) {
   assert.ok(row.fuel > 0);
@@ -29,7 +48,7 @@ for (const ids of [[], ["fund:8172"], ["fund:8173"], ["fund:8172", "fund:28505"]
   assert.deepEqual(filterStageYieldRows(rows, ids, ""), expected);
 }
 assert.ok(!filterStageYieldRows(rows, ["fund:8171"], "").some((row) => row.number === 1), "Same name in different slot must not match");
-assert.equal(filterStageYieldRows(rows, [], "捷径28")[0].map.id, 157);
+assert.equal(filterStageYieldRows(rows, [], "捷径36")[0].map.id, 169);
 assert.deepEqual(filterStageYieldRows(rows, [], "强化火药"), rows.filter((row) => row.equipment.some((item) => item.name === "强化火药")));
 assert.equal(filterStageYieldRows(rows, [], "不存在的地图").length, 0);
 for (const key of ["number", "fuel", "silver", "codons", "silverPerFuel", "codonsPerFuel"]) {

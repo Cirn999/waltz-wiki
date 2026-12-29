@@ -54,7 +54,7 @@ type NamedIcon = { name: string; image: string; description?: string };
 type CraftOption = { id: number; name: string; resistance: string[]; resistanceDetails: NamedIcon[]; rank: number; rankLabel: string; image: string; stats: AmmoStat[] };
 type AmmoEffect = { name: string; description: string; kind: string; image: string };
 type AmmoStat = { key: string; value: number; effectType: number };
-type Ammunition = { id: number; type: string; name: string; rank: number; rankLabel: string; image: string; typeImage: string; effects: AmmoEffect[]; stats: AmmoStat[]; efficiency?: AmmoEfficiencyValues };
+type Ammunition = { weaponName?: string; id: number; type: string; name: string; rank: number; rankLabel: string; image: string; typeImage: string; effects: AmmoEffect[]; stats: AmmoStat[]; efficiency?: AmmoEfficiencyValues };
 type MagicMaterial = { fundId: number; name: string; amount: number; image: string };
 type MagicUpgradeLevel = { level: number; scoutLevel: number; markKind: string; marks: number; materials: MagicMaterial[]; trainId: number };
 type MagicUpgradePath = { selectorId: number; levels: MagicUpgradeLevel[] };
@@ -145,7 +145,7 @@ type TechnologyTrait = { name: string; description: string; image?: string; icon
 type TechnologyNode = { tag: number; craftId: number; name: string; iconCode: string; image: string; x: number; y: number; stats: AmmoStat[]; traits: TechnologyTrait[]; cost: TechnologyMaterial[]; efficiency?: AmmoEfficiencyValues };
 type TechnologyLine = { from: number; to: number; points: { x: number; y: number }[] };
 type TechnologyLevel = { level: number; commanderLevel: number | null; ruleId: number; attributes: { propertyId: number; name: string; value: number; effectType: number }[]; cost: TechnologyMaterial[]; cumulativeCost: TechnologyMaterial[] };
-type TechnologyBlock = { id: string; category: string; secondary: string; generation: number; title: string; iconCode: string; icon?: string; styleId: number; craftId: number; nodes: TechnologyNode[]; lines: TechnologyLine[]; levels: TechnologyLevel[] };
+type TechnologyBlock = { id: string; category: string; secondary: string; generation: number; minVehiclePhase: number; title: string; iconCode: string; icon?: string; styleId: number; craftId: number; nodes: TechnologyNode[]; lines: TechnologyLine[]; levels: TechnologyLevel[] };
 type TechnologyDataset = { source: Record<string, string>; categories: { name: string; secondary: string[] }[]; blocks: TechnologyBlock[]; iconCodes: string[] };
 type ColonizationKey = "durability" | "evasion" | "accuracy" | "armor" | "piercing" | "power";
 type ColonizationBonuses = Record<ColonizationKey, number[]>;
@@ -458,7 +458,7 @@ function AmmunitionCard({ ammo }: { ammo: Ammunition }) {
   return <article className="ammo-card ammo-card-ammunition">
     <div className="ammo-title-row">
       <span className="ammo-art">{ammo.image ? <img src={ammo.image} alt="" loading="lazy" /> : ammo.typeImage ? <img src={ammo.typeImage} alt="" loading="lazy" /> : <i>?</i>}</span>
-      <span className="ammo-title"><small>{ammo.type} · {ammo.rankLabel || `${ammo.rank}期`} · 弹药属性</small><strong title={ammo.name}>{ammo.name}</strong></span>
+      <span className="ammo-title"><small>{ammo.type} · {ammo.rankLabel || `${ammo.rank}期`} · {ammo.weaponName || "弹药属性"}</small><strong title={ammo.name}>{ammo.name}</strong></span>
       <AmmoEfficiency value={ammo.efficiency} />
       <b className={`ammo-rank rank-${ammo.rank}`}>{ammo.rank || "?"}</b>
     </div>
@@ -541,7 +541,7 @@ function CraftCard({ option, type }: { option: CraftOption; type: "引擎" | "�
 }
 
 function CraftCardGroup({ label, type, options }: { label: string; type: "引擎" | "车体" | "装甲"; options: CraftOption[] }) {
-  const availableRanks = [...new Set(options.map((option) => option.rank).filter((rank) => rank >= 1 && rank <= 3))].sort();
+  const availableRanks = [...new Set(options.map((option) => option.rank).filter((rank) => rank >= 1))].sort((a, b) => a - b);
   const [selectedRank, setSelectedRank] = useState(() => Math.max(0, ...availableRanks));
   const currentRank = availableRanks.includes(selectedRank) ? selectedRank : Math.max(0, ...availableRanks);
   const visible = currentRank ? options.filter((option) => option.rank === currentRank) : options;
@@ -969,7 +969,7 @@ function DetailModal({ maiden, initialLevel, onClose, selected, onCompare, onOpe
     return () => { active = false; };
   }, [allMaidens, growthRetry]);
   const stats = useMemo(() => detailStatsAtLevel(maiden, level, growth), [level, maiden, growth]);
-  const ammunitionRanks = [...new Set(maiden.allAmmunition.map((ammo) => ammo.rank).filter((rank) => rank >= 1 && rank <= 3))].sort();
+  const ammunitionRanks = [...new Set(maiden.allAmmunition.map((ammo) => ammo.rank).filter((rank) => rank >= 1))].sort((a, b) => a - b);
   const [selectedAmmunitionRank, setSelectedAmmunitionRank] = useState(() => Math.max(0, ...ammunitionRanks));
   const ammunitionRank = ammunitionRanks.includes(selectedAmmunitionRank) ? selectedAmmunitionRank : Math.max(0, ...ammunitionRanks);
   const visibleAmmunition = ammunitionRank ? maiden.allAmmunition.filter((ammo) => ammo.rank === ammunitionRank) : maiden.allAmmunition;
@@ -2377,9 +2377,10 @@ function TechnologyPage({ data, attributeIcons, maidens, onOpenMaiden }: { data:
   const [selectedTag, setSelectedTag] = useState<number | null>(null);
   const [detailTag, setDetailTag] = useState<number | null>(null);
   const currentSecondary = secondaryOptions.includes(secondary) ? secondary : secondaryOptions[0];
-  const block = data.blocks.find((item) => item.category === category && item.secondary === currentSecondary && item.generation === generation)
-    ?? data.blocks.find((item) => item.category === category && item.generation === generation)
-    ?? data.blocks[0];
+  const branch = data.blocks.filter((item) => item.category === category && item.secondary === currentSecondary);
+  const block = branch.find((item) => item.generation === generation) ?? branch[branch.length - 1];
+  // CityUI.lua explicitly maps the fourth badge to kj-133 (kj-034 is ammunition).
+  const badge = ["kj-031", "kj-032", "kj-033", "kj-133"][block.generation - 1];
   const nodeByTag = useMemo(() => new Map((block?.nodes ?? []).map((node) => [node.tag, node])), [block]);
   const treeLines = useMemo(() => (block?.lines ?? []).map((line) => ({ ...line, points: technologyPathPoints(line.points) })), [block]);
   const activeTags = useMemo(() => technologyPrerequisites(treeLines, selectedTag), [treeLines, selectedTag]);
@@ -2412,7 +2413,7 @@ function TechnologyPage({ data, attributeIcons, maidens, onOpenMaiden }: { data:
     </div>
 
     {block && <div className="technology-tree-card">
-        <header className="technology-tree-header"><div>{block.icon && <img src={block.icon} alt="" />}<span><small>{category} / {currentSecondary}</small><strong>{block.title}</strong></span></div><div className="technology-generation-tabs" aria-label="科技期数">{[1, 2, 3].map((value) => <button key={value} className={generation === value ? "active" : ""} onClick={() => { setGeneration(value); setSelectedTag(null); setDetailTag(null); }} title={`${value}期`}><img src={["/art/rarities/kpsj-031.webp", "/art/rarities/kpsj-033.webp", "/art/rarities/kpsj-030.webp"][value - 1]} alt={`${value}期`} /></button>)}</div></header>
+        <header className="technology-tree-header"><div>{block.icon && <img src={block.icon} alt="" />}<span><small>{category} / {currentSecondary}</small><strong>{block.title}</strong></span></div><GenerationTabs compact={false} label="科技期数" selected={block.generation} available={branch.map((item) => item.generation)} onSelect={(value) => { setGeneration(value); setSelectedTag(null); setDetailTag(null); }} /></header>
         {block.nodes.length ? <div className="technology-tree-scroll"><div className="technology-tree">
           <div className="technology-grid-columns" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((column) => <div key={column} style={{ backgroundImage: `url(/art/technology-ui/kpsj-0${column % 2 ? "38" : "37"}.png)` }} />)}</div>
           <svg viewBox="0 0 756 530" aria-hidden="true"><defs><marker id="technology-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="7" refX="8" refY="3.5" orient="auto"><image href="/art/technology-ui/kj-004.png" width="8" height="7" /></marker><marker id="technology-arrow-active" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" /></marker></defs>{[false, true].map((active) => <g key={String(active)} data-technology-lines={active ? "active" : "base"}>{treeLines.filter((line) => !active || (activeTags.has(line.from) && activeTags.has(line.to))).map((line, index) => {
@@ -2420,7 +2421,7 @@ function TechnologyPage({ data, attributeIcons, maidens, onOpenMaiden }: { data:
             return <path key={`${line.from}-${line.to}-${index}`} data-line-from={line.from} data-line-to={line.to} className={active ? "active" : ""} d={d} markerEnd={active ? "url(#technology-arrow-active)" : "url(#technology-arrow)"} />;
           })}</g>)}</svg>
           {block.nodes.map((node) => { const p = point(node.x, node.y); const active = activeTags.has(node.tag); return <button key={node.tag} data-technology-tag={node.tag} className={`technology-node ${active ? "active" : ""} ${selectedTag === node.tag ? "selected" : ""}`} style={{ left: p.x, top: p.y }} aria-pressed={selectedTag === node.tag} onClick={() => { if (selectedTag === node.tag) setDetailTag(node.tag); else setSelectedTag(node.tag); }} title={selectedTag === node.tag ? `再次点击查看 ${node.name}` : `点亮 ${node.name} 及其前置科技`}>
-            <span className="technology-node-frame">{nodeImage(node) ? <img className="technology-node-art" src={nodeImage(node)} alt="" /> : <b>{node.name.slice(0, 2)}</b>}<span className="technology-node-traits">{node.traits.slice(0, 3).map((trait, index) => <img key={index} src={trait.image || `/art/technology/${trait.iconCode}.webp`} alt="" />)}</span><img className="technology-node-rank" src={`/art/technology-ui/kj-0${30 + generation}.png`} alt="" /></span><strong>{node.name}</strong>
+            <span className="technology-node-frame">{nodeImage(node) ? <img className="technology-node-art" src={nodeImage(node)} alt="" /> : <b>{node.name.slice(0, 2)}</b>}<span className="technology-node-traits">{node.traits.slice(0, 3).map((trait, index) => <img key={index} src={trait.image || `/art/technology/${trait.iconCode}.webp`} alt="" />)}</span>{badge ? <img className="technology-node-rank" src={`/art/technology-ui/${badge}.png`} alt="" /> : <b className="technology-node-rank">{block.generation}</b>}</span><strong>{node.name}</strong>
           </button>; })}
           <div className="technology-stage-axis" aria-label="阶级等级">{[1, 2, 3, 4, 5, 6].map((value) => <span key={value}>{value}</span>)}</div>
         </div></div> : <div className="technology-empty-tree" aria-hidden="true" />}

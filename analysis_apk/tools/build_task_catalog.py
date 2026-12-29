@@ -246,11 +246,11 @@ def build(check=False):
             'timed': any(r.get('timed') for r in prerequisites + requirements), 'disabled': disabled,
             'source': {'visibilityDemandIds': a['tags'], 'claimDemandIds': rule['field_98'], 'awardTableIds': rule['field_c8']}})
         if aid == 651010:
-            # Native visibility: Quest 8 / assessment 1. Completion: map 245,
+            # Native visibility: Quest 8 / assessment 1. Completion: bounty map,
             # whose entry requires campaign 51. Its retirement is user-confirmed;
             # do not pretend static tables contain live server campaign status.
-            assert a['tags'] == [4735104] and any(r.get('mapId') == 245 for r in requirements)
-            assert any(r.get('campaignId') == 51 for r in maps[245]['requirements'])
+            bounty, = [maps[r['mapId']] for r in requirements if 'mapId' in r and maps[r['mapId']]['name'] == '沃尔夫斯凯尔悬赏(初级)']
+            assert a['tags'] == [4735104] and any(r.get('campaignId') == 51 for r in bounty['requirements'])
             result[-1]['retiredReason'] = '所需关卡「沃尔夫斯凯尔悬赏（初级）」已停止开放'
     assert all(r['name'] and r['description'] for r in result)
     assets.close()

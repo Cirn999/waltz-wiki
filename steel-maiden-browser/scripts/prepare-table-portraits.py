@@ -91,6 +91,15 @@ def prepare(rows_path: Path, app: Path, skins_only=False):
                     return image
                 except (FileNotFoundError, KeyError):
                     continue
+            # Hotfix-only codes may point to standalone images already shipped
+            # in an APK whose own UIStyle predates the new code.
+            current = styles.get(code)
+            if current and not current["atlas"]:
+                for archive in archives:
+                    try:
+                        return Image.open(io.BytesIO(archive.read("assets/Resources/ui/" + current["file"]))).convert("RGBA")
+                    except KeyError:
+                        continue
             # Some original standalone PNGs survive only in the prior verified
             # APK export. Match the configured filename, never a guessed icon.
             style = styles.get(code)

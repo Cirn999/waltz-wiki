@@ -8,10 +8,10 @@ assert.equal(data.schemaVersion, 2);
 assert.deepEqual(income.progress.map((p) => p.value), Array.from({ length: 25 }, (_, i) => i * 4));
 console.log("Native assessments:", income.assessments);
 assert.deepEqual(income.assessments.map((a) => a.grade), ["E", "D", "C", "B", "A", "S", "S"]);
-const map = data.maps.find((m) => m.id === 106);
-assert.equal(map.name, "哈尔科夫");
+const map = data.maps.find((m) => m.name === "哈尔科夫");
+assert.equal(income.maxProgress, 108);
 function node(id, progress, score = 100) { return calculateNodeIncome(data.nodes[id].income, income, { progress, score }); }
-for (let rank = 0; rank <= 104; rank++) {
+for (let rank = 0; rank <= income.maxProgress; rank++) {
   const n = Math.min(Math.floor(rank / 4), 24);
   for (const score of [51, 70, 92, 100]) {
     const rows = map.nodes.map((id) => node(id, rank, score));

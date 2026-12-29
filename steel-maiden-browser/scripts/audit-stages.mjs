@@ -11,8 +11,8 @@ const data = JSON.parse(await fs.readFile(path.join(root, "public/data/stage-cat
 assert.deepEqual(data.categories.map((c) => c.name), ["战役", "活动", "突袭", "空袭", "信使计划", "多福莱尼"]);
 assert.equal(data.categories.find((c) => c.id === "campaign").titleImage, "/art/stages/zj-011.webp", "Native gold campaign title, not gkh-01 grey state");
 assert.equal(data.categories.find((c) => c.id === "event").titleImage, "/art/stages/zj-009.webp", "Native gold event title, not gkh-03 grey state");
-assert.equal(data.meta.sourceChapters, 515);
-assert.equal(Object.keys(data.nodes).length, 1274);
+assert.equal(data.meta.sourceChapters, 527);
+assert.equal(Object.keys(data.nodes).length, 1296);
 assert.deepEqual(data.meta.unresolvedRewards, {});
 assert.deepEqual(data.meta.missingAssets, []);
 assert.deepEqual(data.meta.requirements.unresolved, []);
@@ -42,8 +42,8 @@ for (const terrain of Object.values(data.terrains)) {
   assert.equal(terrain.airDistances, undefined, "Do not mislabel altitude as air distance");
 }
 const story = data.maps.filter((m) => m.group === "主线战役");
-assert.equal(story.length, 104);
-for (let v = 1; v <= 26; v++) assert.equal(story.filter((m) => m.volume === v).length, 4);
+assert.equal(story.length, 108);
+for (let v = 1; v <= 27; v++) assert.equal(story.filter((m) => m.volume === v).length, 4);
 assert.equal(data.maps.filter((m) => m.simulation).length, 100);
 for (const mode of ["VOL_SPECIAL", "VOL_FARM"]) {
   const maps = data.maps.filter((m) => m.mode === mode);
@@ -74,7 +74,7 @@ assert.equal(data.rewards["fund:8317"].slotName, "炮架");
 assert.ok(Object.values(data.rewards).every((r) => r.kind !== "钢舞姬" && !r.id.startsWith("card:")), "No direct recruits or experience capsules");
 assert.ok(!data.rewards["fund:1"] && !data.rewards["fund:2"], "Hide settlement currency as the native preview does");
 for (const reward of Object.values(data.rewards)) if (reward.kind === "装备") assert.ok(reward.slotName && reward.slotIcon, reward.name);
-assert.equal(new Set(data.maps.flatMap((m) => m.nodes)).size, 1274, "All source nodes, including explicit appendix");
+assert.equal(new Set(data.maps.flatMap((m) => m.nodes)).size, 1296, "All source nodes, including explicit appendix");
 for (const m of data.maps) for (const id of m.nodes) assert.ok(data.nodes[id]);
 const images = new Set();
 for (const map of data.maps) {
@@ -420,7 +420,9 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "返回关卡分类", exact: false }).click();
   await page.getByRole("button", { name: "浏览战役", exact: true }).click();
-  assert.equal(await page.locator(".stage-volumes button").count(), 27);
+  const volumeButtons = page.locator(".stage-volumes button");
+  const volumeLabels = (maps) => ["全部", ...[...new Set(maps.map(m => m.volume).filter(Boolean))].sort((a, b) => a - b).map(v => `第 ${v} 卷`)];
+  assert.deepEqual(await volumeButtons.allTextContents(), volumeLabels(story));
   await page.getByRole("button", { name: "第 24 卷", exact: true }).click();
   await page.getByRole("button", { name: "查看地图 终结与开始", exact: true }).click();
   assert.equal(await page.locator(".stage-drops article").count(), 6);
@@ -457,7 +459,24 @@ try {
   await page.getByRole("button", { name: "第 26 卷", exact: true }).click();
   assert.equal(await page.locator(".stage-map-card").count(), 4);
   await page.locator(".stage-archive").screenshot({ path: path.join(root, ".cache/stages-volume26.png") });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const latest = page.getByRole("button", { name: "第 27 卷", exact: true });
+    await latest.click();
+    assert.equal(await latest.getAttribute("aria-pressed"), "true");
+    assert.deepEqual(await page.locator(".stage-map-code").allTextContents(), ["第 27 卷 · 27-1", "第 27 卷 · 27-2", "第 27 卷 · 27-3", "第 27 卷 · 27-4"]);
+    assert.deepEqual(await page.locator(".stage-map-caption strong").allTextContents(), ["失踪的专列", "雪夜点名", "空城画展", "第三十七件"]);
+    await page.locator(".stage-volumes").screenshot({ path: path.join(root, `.cache/stages-volume27-${width}.png`) });
+    await page.getByRole("searchbox", { name: "搜索关卡" }).fill("第三十七件");
+    assert.equal(await page.locator(".stage-map-card").count(), 1);
+    assert.deepEqual(await volumeButtons.allTextContents(), volumeLabels(story));
+    await page.getByRole("searchbox", { name: "搜索关卡" }).fill("");
+    await volumeButtons.first().click();
+    assert.match(await page.locator(".stage-list-summary").innerText(), new RegExp("^" + story.length + " 张地图"));
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "特殊任务", exact: true }).click();
+  assert.equal(await volumeButtons.count(), 0);
   assert.equal(await page.locator(".stage-map-card").count(), 24);
   await page.getByRole("button", { name: "查看地图 哈尔科夫", exact: true }).click();
   assert.match(await page.locator(".stage-distance").innerText(), /500 → 100 → 50/);
@@ -474,16 +493,19 @@ try {
   }
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "战役捷径", exact: true }).click();
-  assert.equal(await page.locator(".stage-map-card").count(), 28);
+  assert.equal(await page.locator(".stage-map-card").count(), 36);
   await page.getByRole("searchbox", { name: "搜索关卡" }).fill("no-such-stage");
   assert.equal(await page.locator(".stage-map-card").count(), 0);
   await page.getByRole("button", { name: "清除搜索及卷数" }).click();
-  assert.equal(await page.locator(".stage-map-card").count(), 28);
+  assert.equal(await page.locator(".stage-map-card").count(), 36);
+  await page.getByRole("button", { name: "返回关卡分类", exact: false }).click();
+  await page.getByRole("button", { name: "浏览信使计划", exact: true }).click();
+  assert.deepEqual(await volumeButtons.allTextContents(), volumeLabels(data.maps.filter(m => m.category === "messenger")));
   await page.getByRole("button", { name: "返回关卡分类", exact: false }).click();
   const mobileWidth = await page.locator(".stage-archive").evaluate((el) => ({ width: el.clientWidth, scroll: el.scrollWidth }));
   assert.ok(mobileWidth.scroll <= mobileWidth.width + 1);
   await page.locator(".stage-archive").screenshot({ path: path.join(root, ".cache/stages-home-mobile.png") });
   assert.equal(requests.filter((r) => r.includes("stage-catalog.json")).length, 1, "Only one catalog request");
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ ok: true, maps: data.maps.length, nodes: Object.keys(data.nodes).length, outfits: outfits.length, images: images.size, tests: "Six categories, 26 volumes, map/node navigation, outfit portraits, simulation, search, focus, scroll, responsive, lazy loading" }, null, 2));
+  console.log(JSON.stringify({ ok: true, maps: data.maps.length, nodes: Object.keys(data.nodes).length, outfits: outfits.length, images: images.size, tests: "Six categories, 27 volumes, map/node navigation, outfit portraits, simulation, search, focus, scroll, responsive, lazy loading" }, null, 2));
 } finally { await browser.close(); }

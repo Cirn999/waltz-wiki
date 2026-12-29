@@ -17,7 +17,7 @@ def attach_income(table, assets, text, maps, levels, nodes, funds, awards, pools
     crafts = table('CraftInfo.dat', parse_crafts, 'craft_id')
     campaigns = table('CampaignTypeInfo.dat', parse_campaign_types, 'campaign_type_id')
     main = sorted((m for m in maps if m['group'] == '主线战役'), key=lambda m: tuple(map(int, m['code'].split('-'))))
-    assert len(main) == 104
+    assert main and len({m['code'] for m in main}) == len(main)
     quest_progress = {levels[lid]['raw_scalar_3']: rank for rank, m in enumerate(main, 1) for lid in m['nodes']}
     compiled = {}
 
@@ -35,7 +35,7 @@ def attach_income(table, assets, text, maps, levels, nodes, funds, awards, pools
                 assert 0 <= value < 2**31, ('Unexpected signed currency amount', pid, item)
                 amount[key] += value
             variants.append({'groupId': pick['award_group_id'], 'amount': amount,
-                'weight': pick['enabled_flag'], 'minProgress': 0, 'maxProgress': 104, 'conditions': []})
+                'weight': pick['enabled_flag'], 'minProgress': 0, 'maxProgress': len(main), 'conditions': []})
         # Empty candidates matter in random pools, but all-zero pools need no entry.
         if not any(any(v['amount']) for v in variants): return None
         for pick, v in zip(picks, variants):
@@ -111,4 +111,4 @@ def attach_income(table, assets, text, maps, levels, nodes, funds, awards, pools
     progress = [{'value': b, 'label': '尚未完整通关第 1 卷' if not b else
         f"完整通关第 {b // 4} 卷{'及以上' if b == boundaries[-1] else ''}（{main[b - 1]['code']}）"}
         for b in boundaries]
-    return {'resources': resources, 'progress': progress, 'pools': compiled, 'audit': dict(audit)}
+    return {'resources': resources, 'progress': progress, 'maxProgress': len(main), 'pools': compiled, 'audit': dict(audit)}

@@ -43,7 +43,7 @@ assert.deepEqual(hills.airEffects.map((effect) => effect.name), ["干燥", "静�
 const canyon = Object.values(catalog.terrains).find((terrain) => terrain.name === "岩地裂谷");
 assert.deepEqual(canyon.airEffects.map((effect) => effect.name), ["夜幕", "积云", "电波", "湍流"]);
 assert.equal(catalog.terrains[4].effects.find((effect) => effect.name === "风沙").description, "整个战斗过程中受到伤害有所提升");
-// Independently transcribed aircraft definitions; current MANUAL 701285/701287, including
+// Independently transcribed aircraft definitions; current MANUAL 701297/701299, including
 // exact image codes. ENV/ANTI wording and images are not the help-page display.
 const aircraftDefinitions = [
   [180, "深寒", "tjsx-079", "每个阶段开始前，都有一定概率攻击失败"],
@@ -75,7 +75,7 @@ for (const terrain of Object.values(catalog.terrains)) {
     assert.equal(effect.nameSource, "MANUAL");
     assert.equal(effect.iconSource, "MANUAL");
     assert.equal(effect.descriptionSource, "MANUAL");
-    assert.ok([701285, 701287].includes(effect.descriptionStringId));
+    assert.ok([701297, 701299].includes(effect.descriptionStringId));
     assert.equal(effect.nameStringId, effect.descriptionStringId);
   }
 }
@@ -85,7 +85,7 @@ assert.equal(catalog.terrains[61].name, "雪地堑壕");
 for (const id of [60, 61]) {
   const ambush = catalog.terrains[id].effects.find((effect) => effect.name === "伏击");
   assert.equal(ambush.description, "整个战斗过程中更容易受到暴击");
-  assert.equal(ambush.descriptionStringId, 701289);
+  assert.equal(ambush.descriptionStringId, 701301);
   assert.equal(ambush.descriptionSource, "MANUAL");
   assert.equal(catalog.terrains[id].effects.find((effect) => effect.name === "宽沟").description, "整个战斗过程中隐蔽上升");
 }

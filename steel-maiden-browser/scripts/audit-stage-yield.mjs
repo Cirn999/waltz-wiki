@@ -39,10 +39,28 @@ try {
       }
     }
   }
-  assert.deepEqual(await rowIds(), Array.from({ length: 28 }, (_, i) => i + 130));
+  assert.deepEqual(await rowIds(), Array.from({ length: 36 }, (_, i) => i + 134));
   await global.getByLabel("收益通关进度").selectOption("96");
   await checkValues(96, 92);
   const nativeRows = rowsAt(96, 92);
+  const search = page.getByLabel("搜索收益地图、装备或宝箱");
+  await search.fill("宝箱");
+  assert.deepEqual(await rowIds(), [166, 167, 168, 169]);
+  const boxes = table.locator(".stage-yield-drop");
+  assert.equal(await boxes.count(), 15);
+  assert.equal(await boxes.locator(".stage-yield-grade").filter({hasText:"评价 S"}).count(), 15);
+  assert.equal(await boxes.locator(".stage-yield-unavailable").count(), 0);
+  assert.ok(!(await table.innerText()).includes("部位未配置"));
+  assert.deepEqual(await table.locator('tr[data-map-id="169"] .stage-yield-item-text strong').allTextContents(),
+    ["历史遗物箱", "稀有典藏箱", "传说秘藏箱", "绝密封存箱", "镇国至宝匣", "文明奇迹匣"]);
+  await boxes.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  await table.screenshot({path: path.join(root, ".cache/stage-yield-chests.png")});
+  await global.getByLabel("收益结算评价").selectOption("70");
+  assert.equal(await boxes.locator(".stage-yield-unavailable").count(), 15);
+  await global.getByLabel("收益结算评价").selectOption("92");
+  await search.fill("文明奇迹匣");
+  assert.deepEqual(await rowIds(), [169]);
+  await search.fill("");
   for (const [label, key] of [["燃油消耗", "fuel"], ["总银币收益", "silver"], ["总密码子收益", "codons"], ["银币 / 燃油", "silverPerFuel"], ["密码子 / 燃油", "codonsPerFuel"]]) {
     await table.getByRole("button", { name: `按${label}排序`, exact: true }).click();
     assert.deepEqual(await rowIds(), sortStageYieldRows(nativeRows, key, true).map((row) => row.map.id));
@@ -52,30 +70,30 @@ try {
   await table.getByRole("button", { name: "按地图排序", exact: true }).click();
   await page.getByRole("button", { name: /^掉落装备筛选/ }).click();
   const filter = page.getByRole("region", { name: "掉落装备筛选", exact: true });
-  assert.equal(await filter.getByRole("checkbox").count(), 78);
+  assert.equal(await filter.getByRole("checkbox").count(), 122);
   await filter.getByLabel("查找掉落装备").fill("强化火药");
   assert.equal(await filter.getByRole("checkbox").count(), 3);
   await filter.getByRole("checkbox", { name: "强化火药（特殊）", exact: true }).check();
   assert.deepEqual(await rowIds(), filterStageYieldRows(nativeRows, ["fund:8171"], "").map((row) => row.map.id));
-  assert.ok(!(await rowIds()).includes(130));
+  assert.ok(!(await rowIds()).includes(134));
   await filter.getByLabel("查找掉落装备").fill("");
   await filter.getByLabel("筛选装备部位").selectOption("先战");
   await filter.getByRole("checkbox", { name: "车载热茶机（先战）", exact: true }).check();
   assert.deepEqual(await rowIds(), filterStageYieldRows(nativeRows, ["fund:8171", "fund:28505"], "").map((row) => row.map.id));
   await page.getByRole("button", { name: "清除筛选", exact: true }).click();
-  assert.equal(await table.locator("tbody tr[data-map-id]").count(), 28);
+  assert.equal(await table.locator("tbody tr[data-map-id]").count(), 36);
   await filter.getByLabel("查找掉落装备").fill("没有这种装备");
   assert.equal(await filter.getByRole("checkbox").count(), 0);
   await filter.getByRole("button", { name: "收起", exact: true }).click();
-  await table.locator('tr[data-map-id="130"]').getByRole("button", { name: "筛选 强化火药（炮座）", exact: true }).click();
+  await table.locator('tr[data-map-id="134"]').getByRole("button", { name: "筛选 强化火药（炮座）", exact: true }).click();
   assert.deepEqual(await rowIds(), filterStageYieldRows(nativeRows, ["fund:8172"], "").map((row) => row.map.id));
   await page.getByRole("button", { name: "移除筛选 强化火药（炮座）", exact: true }).click();
-  await page.getByLabel("搜索收益地图或装备").fill("不存在的关卡");
+  await page.getByLabel("搜索收益地图、装备或宝箱").fill("不存在的关卡");
   assert.match(await table.innerText(), /没有匹配/);
   await table.getByRole("button", { name: "清除筛选", exact: true }).click();
-  await page.getByLabel("搜索收益地图或装备").fill("捷径28");
-  assert.deepEqual(await rowIds(), [157]);
-  await page.getByLabel("搜索收益地图或装备").fill("");
+  await page.getByLabel("搜索收益地图、装备或宝箱").fill("捷径36");
+  assert.deepEqual(await rowIds(), [169]);
+  await page.getByLabel("搜索收益地图、装备或宝箱").fill("");
   // Details use the same global controls, not a second calculator.
   await table.getByRole("button", { name: /^查看捷径1 / }).click();
   const dialog = page.locator(".stage-dialog");
@@ -126,7 +144,7 @@ try {
     }));
     assert.deepEqual(collisions, [], `No equipment overlap at ${width}`);
     await page.screenshot({ path: path.join(root, `.cache/stage-yield-${width}.png`) });
-    const last = table.locator('tr[data-map-id="157"]');
+    const last = table.locator('tr[data-map-id="169"]');
     await last.scrollIntoViewIfNeeded();
     await flow.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
     const bottom = await last.boundingBox();
@@ -147,5 +165,5 @@ try {
     await page.getByRole("region", { name: "掉落装备筛选", exact: true }).getByRole("button", { name: "收起", exact: true }).click();
   }
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ ok: true, maps: 28, equipment: 78, tests: "navigation; all row totals and rates; six numeric sorts; slot-specific OR filters; chip/search/empty states; grade eligibility; shared detail controls and reload; native sprites; 1440/1152/390/320px natural page flow, sticky desktop headers, no vertical table container and no overlap" }, null, 2));
+  console.log(JSON.stringify({ ok: true, maps: 36, equipment: 122, tests: "navigation; all row totals and rates; six numeric sorts; slot-specific OR filters; chip/search/empty states; grade eligibility; shared detail controls and reload; native sprites; 1440/1152/390/320px natural page flow, sticky desktop headers, no vertical table container and no overlap" }, null, 2));
 } finally { await browser.close(); }

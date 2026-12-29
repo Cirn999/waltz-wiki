@@ -256,16 +256,14 @@ def entry_string(item: dict[str, Any], entry_id: int) -> str:
 
 def build_craft_rank_map(styles, strings):
     """Read craft generations from the client's current technology selection groups."""
-    labels = {1: "一期", 2: "二期", 3: "三期"}
-    return {tag: {"阶段序号": info["阶段序号"], "阶段": labels[info["阶段序号"]]}
-            for tag, info in build_ammo_rank_map(styles, strings).items()
-            if info["阶段序号"] in labels}
+    return {tag: {"阶段序号": info["阶段序号"], "阶段": "一期" if info["阶段序号"] == 1 else info["阶段"]}
+            for tag, info in build_ammo_rank_map(styles, strings).items()}
 
 
 def build_ammo_rank_map(
     styles: list[dict[str, Any]], strings: dict[int, list[str]]
 ) -> dict[int, dict[str, Any]]:
-    """Resolve the explicit 初期/二期/三期 groups used by the in-game craft UI."""
+    """Resolve the explicit ordered generation groups used by the in-game craft UI."""
     result: dict[int, dict[str, Any]] = {}
     for style in styles:
         sub_items = [item for item in style["items"] if item["mode_code"] == "SUB"]

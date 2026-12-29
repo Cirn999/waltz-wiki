@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import GenerationTabs, { generationIcons } from "./GenerationTabs";
+import GenerationTabs, { GenerationIcon } from "./GenerationTabs";
 import CraftProperties from "./CraftProperties";
 import AmmoEfficiency from "./AmmoEfficiency";
 import { assessmentIcon, equipmentAssessment, magicAssessment } from "./loadoutAssessment";
@@ -76,7 +76,7 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
   const [equipmentPickerLevel, setEquipmentPickerLevel] = useState(1);
   const [pickerQuery, setPickerQuery] = useState("");
   const [editingTech, setEditingTech] = useState<Branch | null>(null);
-  const [draftTech, setDraftTech] = useState([0, 0, 0]);
+  const [draftTech, setDraftTech] = useState<number[]>([]);
   const [draftResearch, setDraftResearch] = useState<SimTechLevels>({});
   const [shareState, setShareState] = useState<"idle" | "working" | "copied" | "saved" | "error">("idle");
   const androidGallery = useAndroidGalleryBridge();
@@ -126,27 +126,31 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
   const activeEngine = maiden.engineOptions.find((item) => item.id === config.engineId);
   const activeBody = maiden.bodyOptions.find((item) => item.id === config.bodyId);
   const activeArmor = maiden.armorOptions.find((item) => item.id === config.armorId);
-  const scoutLevel = technology.blocks.filter((block) => block.secondary === "综合索敌" && block.generation <= starCount(config.level)).reduce((total, block) => total + (tech[block.id] ?? 0), 0);
+  const scoutLevel = technology.blocks.filter((block) => block.secondary === "综合索敌" && block.minVehiclePhase <= starCount(config.level)).reduce((total, block) => total + (tech[block.id] ?? 0), 0);
 
   const openPicker = (kind: Picker["kind"], slot?: number) => {
     if (kind === "equipment" && slot !== undefined && config.equipment[slot]?.familyId) setEquipmentPickerLevel(config.equipment[slot].level);
     setPicker({ kind, slot }); setPickerRank(1); setPickerQuery("");
   };
+  const branchBlocks = (branch: Branch) => technology.blocks
+    .filter((block) => block.category === branch.category && block.secondary === branch.secondary)
+    .sort((a, b) => a.generation - b.generation);
+  const techDialogBlocks = editingTech ? branchBlocks(editingTech) : [];
   const openTech = (branch: Branch) => {
     setPicker(null);
     setEditingTech(branch);
-    setDraftTech([1, 2, 3].map((generation) => tech[technology.blocks.find((block) => block.category === branch.category && block.secondary === branch.secondary && block.generation === generation)?.id ?? ""] ?? 0));
+    setDraftTech(branchBlocks(branch).map((block) => tech[block.id] ?? 0));
     setDraftResearch(Object.fromEntries(Object.entries(tech).filter(([key]) => key.startsWith("craft:"))));
   };
   const saveTech = () => {
     if (!editingTech) return;
     changeTech((current) => {
       const next = { ...current };
-      for (const generation of [1, 2, 3]) {
+      for (const [index, { generation }] of techDialogBlocks.entries()) {
         for (const block of technology.blocks) {
           if (block.generation !== generation || block.category !== editingTech.category) continue;
           if (editingTech.category !== "主炮" && block.secondary !== editingTech.secondary) continue;
-          next[block.id] = clampLevel(draftTech[generation - 1], 0, 16);
+          next[block.id] = clampLevel(draftTech[index], 0, block.levels.length);
           for (const node of block.nodes) {
             const key = researchCraftKey(node.craftId);
             if (block.secondary === editingTech.secondary) next[key] = draftResearch[key] ? 1 : 0;
@@ -192,7 +196,7 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
     const rankLabel = item ? `${craftGeneration(technology, categoryByPicker[kind], item)}期` : kind === "ammo" ? "基础" : "—";
     const name = item?.name ?? (kind === "ammo" ? maiden.baseAmmunition?.name ?? "基础主炮" : "未装备");
     return <button className={`sim-craft-card ${item ? "filled" : ""}`} type="button" onClick={() => openPicker(kind)} aria-label={`选择${pickerNames[kind]}，当前${name}`}>
-      <span className="sim-craft-main"><span className="sim-craft-art"><img src={item?.image || icon} alt="" /></span><span className="sim-craft-copy"><small className={kind === "ammo" ? "sim-ammo-meta" : undefined}>{pickerNames[kind]}{kind === "ammo" && <span className="sim-craft-rank">{rankLabel}</span>}</small><strong title={name}>{name}</strong></span>{kind === "ammo" ? <AmmoEfficiency value={item ? item.efficiency : maiden.baseAmmoEfficiency} /> : <span className="sim-craft-rank">{rankLabel}</span>}</span>
+      <span className="sim-craft-main"><span className="sim-craft-art"><img src={item?.image || icon} alt="" /></span><span className="sim-craft-copy"><small className={kind === "ammo" ? "sim-ammo-meta" : undefined}>{pickerNames[kind]}{kind === "ammo" && <span className="sim-craft-rank">{rankLabel}</span>}</small><strong title={item?.weaponName ? `${name} · ${item.weaponName}` : name}>{name}</strong></span>{kind === "ammo" ? <AmmoEfficiency value={item ? item.efficiency : maiden.baseAmmoEfficiency} /> : <span className="sim-craft-rank">{rankLabel}</span>}</span>
       {item && <span className="sim-craft-details">
         <CraftProperties item={item} ammunition={kind === "ammo"} simulator traits={findCraftTech(technology, categoryByPicker[kind], item.id, item.rank)?.node.traits} />
       </span>}
@@ -225,13 +229,13 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
   const renderTechnologyTile = (branch: Branch) => {
     const blocks = technology.blocks.filter((block) => block.category === branch.category && block.secondary === branch.secondary);
     const total = blocks.reduce((sum, block) => sum + (tech[block.id] ?? 0), 0);
-    const effectiveTotal = blocks.filter((block) => block.generation <= (result?.phase ?? starCount(config.level))).reduce((sum, block) => sum + (tech[block.id] ?? 0), 0);
+    const effectiveTotal = blocks.filter((block) => block.minVehiclePhase <= (result?.phase ?? starCount(config.level))).reduce((sum, block) => sum + (tech[block.id] ?? 0), 0);
     const phase = blocks.filter((block) => (tech[block.id] ?? 0) > 0).sort((a, b) => a.generation - b.generation).at(-1) ?? blocks[0];
     const background = resumeBackgrounds[phase?.iconCode ?? ""];
     const symbol = resumeSymbols[branch.secondary];
     const state = `全局等级 ${total}，本车生效 ${effectiveTotal} 级`;
     return <button key={`${branch.category}:${branch.secondary}`} className="sim-tech-tile" type="button" onClick={() => openTech(branch)} title={`${branch.secondary} · ${state}`} aria-label={`设置${branch.secondary}科技，${state}`}>
-      {background && <img className="sim-tech-backdrop" src={resumeSprite(background)} alt="" />}
+      {(background || phase?.icon) && <img className="sim-tech-backdrop" src={background ? resumeSprite(background) : phase.icon} alt="" />}
       {symbol && <img className="sim-tech-symbol" src={resumeSprite(symbol)} alt="" />}
       <strong>{total}</strong><span>{branch.secondary}</span>
     </button>;
@@ -243,10 +247,11 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
     return equipment.slots.some((item) => item.tag === family.slotTag && item.icon === slot?.image);
   }) : [];
   const lowerQuery = pickerQuery.trim().toLocaleLowerCase();
-  const visibleCrafts = pickerOptions.filter((item) => craftGeneration(technology, categoryByPicker[picker!.kind as "ammo" | "engine" | "body" | "armor"], item) === pickerRank && (!lowerQuery || item.name.toLocaleLowerCase().includes(lowerQuery)));
+  const pickerRanks = [...new Set(pickerOptions.map((item) => craftGeneration(technology, categoryByPicker[picker!.kind as "ammo" | "engine" | "body" | "armor"], item)))].sort((a, b) => a - b);
+  const activeRank = pickerRanks.includes(pickerRank) ? pickerRank : pickerRanks[0];
+  const visibleCrafts = pickerOptions.filter((item) => craftGeneration(technology, categoryByPicker[picker!.kind as "ammo" | "engine" | "body" | "armor"], item) === activeRank && (!lowerQuery || `${item.name} ${item.weaponName ?? ""}`.toLocaleLowerCase().includes(lowerQuery)));
   const visibleFamilies = pickerFamilies.filter((item) => !lowerQuery || item.name.toLocaleLowerCase().includes(lowerQuery));
   const magicOptions: SimMagicSkill[] = picker?.kind === "ordnance" ? maiden.magicOrdnance : picker?.kind === "tactics" ? magic?.tactics ?? [] : [];
-  const techDialogBlocks = editingTech ? [1, 2, 3].map((generation) => technology.blocks.find((block) => block.category === editingTech.category && block.secondary === editingTech.secondary && block.generation === generation)) : [];
 
   if (typeof document === "undefined") return null;
   return createPortal(<div className="sim-backdrop" role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
@@ -296,14 +301,14 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
       </div>
       <footer className="sim-footer"><span>按客户端原生规则逐项结算与取整；升星、科技、强殖和魔改单独计入。空工艺仍按本车默认配置结算科技。</span><span>{notice || "本车配置自动保存，科技配置对所有钢舞姬生效。"}</span><small>显示换装后的静态面板；不叠加战斗中触发的技能、环境或临时效果。</small></footer>
     </section>
-    {(picker || editingTech) && <div className="sim-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) closeDialog(); }}><section className="sim-dialog" role="dialog" aria-modal="true" aria-label={editingTech ? `设置${editingTech.category === "主炮" ? "全部弹种" : editingTech.secondary}科技` : `选择${pickerNames[picker!.kind]}`}><header><div><strong>{editingTech ? `${editingTech.category === "主炮" ? "全部弹种" : editingTech.secondary}科技` : `选择${pickerNames[picker!.kind]}`}</strong><small>{editingTech ? editingTech.category === "主炮" ? "一／二／三期等级同步应用于全部弹种；仅当前携带弹种生效" : "每期 0–16 级；科技全局共享" : "游戏素材与科技解锁条件"}</small></div><button type="button" onClick={closeDialog} aria-label="关闭选择">×</button></header>
+    {(picker || editingTech) && <div className="sim-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) closeDialog(); }}><section className="sim-dialog" role="dialog" aria-modal="true" aria-label={editingTech ? `设置${editingTech.category === "主炮" ? "全部弹种" : editingTech.secondary}科技` : `选择${pickerNames[picker!.kind]}`}><header><div><strong>{editingTech ? `${editingTech.category === "主炮" ? "全部弹种" : editingTech.secondary}科技` : `选择${pickerNames[picker!.kind]}`}</strong><small>{editingTech ? editingTech.category === "主炮" ? "各期等级同步应用于全部弹种，仅当前携带弹种生效" : "按分支设置各期等级，科技全局共享" : "游戏素材与科技解锁条件"}</small></div><button type="button" onClick={closeDialog} aria-label="关闭选择">×</button></header>
       {editingTech ? <>
-        <div className="sim-tech-editor"><div className="sim-tech-editor-icon"><img src={editingTech.image || techDialogBlocks.find((block) => block?.nodes[0]?.image)?.nodes[0]?.image || attributeIcons["侦查"]} alt="" /></div>{techDialogBlocks.map((block, index) => <label key={index} className="sim-tech-phase"><img src={generationIcons[index]} alt="" /><span>{index + 1}期{index + 1 > starCount(config.level) && <small>本车尚未生效</small>}</span><input type="number" min={0} max={16} value={draftTech[index]} onChange={(event) => setDraftTech((current) => current.map((value, phase) => phase === index ? clampLevel(Number(event.target.value), 0, 16) : value))} aria-label={`${index + 1}期科技等级`} disabled={!block} /></label>)}</div>
+        <div className="sim-tech-editor"><div className="sim-tech-editor-icon"><img src={editingTech.image || techDialogBlocks.find((block) => block?.nodes[0]?.image)?.nodes[0]?.image || attributeIcons["侦查"]} alt="" /></div>{techDialogBlocks.map((block, index) => <label key={block.id} className="sim-tech-phase"><GenerationIcon value={block.generation} /><span>{block.generation}期{block.minVehiclePhase > starCount(config.level) && <small>本车尚未生效</small>}</span><input type="number" min={0} max={block.levels.length} value={draftTech[index]} onChange={(event) => setDraftTech((current) => current.map((value, phase) => phase === index ? clampLevel(Number(event.target.value), 0, block.levels.length) : value))} aria-label={`${block.generation}期科技等级`} /></label>)}</div>
         {techDialogBlocks.some((block) => block?.nodes.length) && <section className="sim-research-editor" aria-label={`${editingTech.secondary}已研发工艺`}>
           <h3>{editingTech.secondary} · 已研发工艺</h3>
           <p>勾选游戏中实际已研发的工艺。研发会提供永久加成，无需装备；仅设置科技等级无法计入这部分加成。</p>
           {techDialogBlocks.map((block, phaseIndex) => block && block.nodes.length > 0 && <fieldset key={block.id}>
-            <legend>{phaseIndex + 1}期</legend>
+            <legend>{block.generation}期</legend>
             <div className="sim-research-actions"><span>已选 {block.nodes.filter((node) => draftResearch[researchCraftKey(node.craftId)] && researchRequiredLevel(block, node.x) <= draftTech[phaseIndex]).length} / {block.nodes.length}</span><button type="button" onClick={() => setDraftResearch((current) => ({ ...current, ...Object.fromEntries(block.nodes.map((node) => [researchCraftKey(node.craftId), researchRequiredLevel(block, node.x) <= draftTech[phaseIndex] ? 1 : 0])) }))}>全选可研发工艺</button><button type="button" onClick={() => setDraftResearch((current) => ({ ...current, ...Object.fromEntries(block.nodes.map((node) => [researchCraftKey(node.craftId), 0])) }))}>清空本期</button></div>
             <div className="sim-research-nodes">{block.nodes.map((node) => {
               const key = researchCraftKey(node.craftId);
@@ -321,7 +326,7 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
           </fieldset>)}
         </section>}
         <div className="sim-dialog-actions"><button type="button" onClick={closeDialog}>取消</button><button className="primary" type="button" onClick={saveTech}>保存科技等级</button></div>
-      </> : <><div className="sim-picker-toolbar"><input type="search" value={pickerQuery} onChange={(event) => setPickerQuery(event.target.value)} placeholder="搜索名称" aria-label="搜索可选内容" />{picker?.kind === "equipment" && <label className="sim-picker-equipment-level">装备等级 <input type="number" min={1} max={10} value={equipmentPickerLevel} onChange={(event) => setEquipmentPickerLevel(clampLevel(Number(event.target.value), 1, 10))} aria-label="待选择装备的等级" /><strong>S{equipmentPickerLevel}</strong></label>}{picker && ["ammo", "engine", "body", "armor"].includes(picker.kind) && <GenerationTabs className="sim-picker-ranks" selected={pickerRank} onSelect={setPickerRank} label={`${pickerNames[picker.kind]}期数`} />}</div><div className="sim-option-grid">
+      </> : <><div className="sim-picker-toolbar"><input type="search" value={pickerQuery} onChange={(event) => setPickerQuery(event.target.value)} placeholder="搜索名称" aria-label="搜索可选内容" />{picker?.kind === "equipment" && <label className="sim-picker-equipment-level">装备等级 <input type="number" min={1} max={10} value={equipmentPickerLevel} onChange={(event) => setEquipmentPickerLevel(clampLevel(Number(event.target.value), 1, 10))} aria-label="待选择装备的等级" /><strong>S{equipmentPickerLevel}</strong></label>}{picker && ["ammo", "engine", "body", "armor"].includes(picker.kind) && <GenerationTabs className="sim-picker-ranks" available={pickerRanks} selected={activeRank} onSelect={setPickerRank} label={`${pickerNames[picker.kind]}期数`} />}</div><div className="sim-option-grid">
         {picker?.kind === "ammo" && <button className="sim-option sim-option-base-ammo" type="button" onClick={() => { setConfig((current) => ({ ...current, ammoId: 0 })); closeDialog(); }}><img src={defaultAmmo(maiden)?.image} alt="" /><span className="sim-craft-copy"><strong>{maiden.baseAmmunition?.name ?? "基础主炮"}</strong><small>本车默认主炮</small></span><AmmoEfficiency value={maiden.baseAmmoEfficiency} /></button>}
         {picker?.kind && ["engine", "body", "armor", "equipment"].includes(picker.kind) && <button className="sim-option sim-option-empty" type="button" onClick={() => { if (picker.kind === "equipment") setConfig((current) => ({ ...current, equipment: current.equipment.map((slot, index) => index === picker.slot ? { familyId: null, level: 1 } : slot) })); else setConfig((current) => ({ ...current, [fieldByPicker[picker.kind as "engine" | "body" | "armor"]]: null })); closeDialog(); }}><span>空槽</span><strong>不装备</strong></button>}
         {picker && ["ammo", "engine", "body", "armor"].includes(picker.kind) && visibleCrafts.map((item) => {
@@ -330,7 +335,7 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
           const unlock = findCraftTech(technology, categoryByPicker[kind], item.id, item.rank);
           return <div className={`sim-option sim-option-craft ${reason ? "locked" : ""}`} key={item.id} data-craft-id={item.id}>
             <button type="button" disabled={Boolean(reason)} onClick={() => { setConfig((current) => ({ ...current, [fieldByPicker[kind]]: item.id })); closeDialog(); }}>
-              <span className="sim-craft-main"><span className="sim-craft-art"><img src={item.image} alt="" /></span><span className="sim-craft-copy"><strong title={item.name}>{item.name}</strong><small>{craftGeneration(technology, categoryByPicker[kind], item)}期{reason ? ` · ${reason}` : " · 可装备"}</small></span>{kind === "ammo" && <AmmoEfficiency value={item.efficiency} />}</span>
+              <span className="sim-craft-main"><span className="sim-craft-art"><img src={item.image} alt="" /></span><span className="sim-craft-copy"><strong title={item.weaponName ? `${item.name} · ${item.weaponName}` : item.name}>{item.name}</strong><small>{craftGeneration(technology, categoryByPicker[kind], item)}期{reason ? ` · ${reason}` : " · 可装备"}</small></span>{kind === "ammo" && <AmmoEfficiency value={item.efficiency} />}</span>
               <span className="sim-craft-details"><CraftProperties item={item} ammunition={kind === "ammo"} simulator traits={unlock?.node.traits} /></span>
             </button>
             {reason && unlock && <button className="sim-option-tech" type="button" title={`设置${unlock.block.secondary}科技`} aria-label={`设置${unlock.block.secondary}科技`} onClick={() => openTech({ category: unlock.block.category, secondary: unlock.block.secondary, image: unlock.node.image })}><img src={unlock.node.image} alt="" /><span>调整科技</span></button>}

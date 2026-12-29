@@ -21,6 +21,8 @@ from stage_assets import StageAssets, ROOT
 from build_equipment_catalog import SLOT_ICON_CODES
 from stage_requirements import attach_requirements
 from stage_income import attach_income
+from item_collections import collection_chest_numbers
+from decode_configs import parse_produce_rules, parse_consume_groups
 from stage_map_details import attach_map_details
 from stage_terrain_effects import build_terrain_effects
 
@@ -143,6 +145,10 @@ def build(check=False):
             name=next((text(n['value']).replace(' ','') for n in item['number_entries'] if n['entry_id']==5),'')
             for tag in style['tags']:
                 if tag in SLOT_ICON_CODES: slots[tag]={'name':name,'iconCode':SLOT_ICON_CODES[tag]}
+    chest_numbers = collection_chest_numbers(funds,
+        table('ProduceRuleInfo.dat', parse_produce_rules, 'rule_id'),
+        table('ConsumeGroupInfo.dat', parse_consume_groups, 'consume_group_id'),
+        awards, pools, groups)
     rewards={}; unresolved=Counter(); ignored=Counter()
     converted_capsules={}
     def reward(item):
@@ -181,6 +187,8 @@ def build(check=False):
             unresolved[key]+=1;return None
         rewards[key]={'id':key,'name':name,'image':image,'kind':label,
             'slotName':slot['name'] if slot else '', 'slotIcon':assets.export(slot['iconCode']) if slot else ''}
+        if rid in chest_numbers:
+            rewards[key]['chestNumber'] = chest_numbers[rid]
         if label=='舞装':
             base_code=next(r['resource'] for r in f['resources'] if r['resource_type']==5)
             rewards[key]['image']=assets.export(base_code)

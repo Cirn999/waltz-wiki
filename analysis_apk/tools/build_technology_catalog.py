@@ -26,7 +26,7 @@ from decode_configs import (
     parse_string_table,
     parse_unit_attributes,
 )
-from build_steel_maiden_catalog import ammo_stats
+from build_steel_maiden_catalog import ammo_stats, build_ammo_rank_map
 
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "output" / "technology_catalog" / "technology_catalog.json"
 
@@ -40,7 +40,6 @@ CATEGORIES = {
 }
 ORDER = list(CATEGORIES)
 DISPLAY_SECONDARY = {"综合车体": "综合车身"}
-GENERATION_SUFFIX = {"初期": 1, "二期": 2, "三期": 3}
 STAT_NAMES = {
     32: "火力", 63: "穿甲",
     2: "耐久", 3: "装甲", 4: "命中", 5: "回避", 6: "隐蔽", 7: "侦查", 9: "射程",
@@ -67,12 +66,12 @@ def text(item: dict[str, Any], entry_id: int) -> str:
     return next((entry["value"] for entry in item["string_entries"] if entry["entry_id"] == entry_id), "")
 
 
-def split_title(title: str) -> tuple[str, int] | None:
+def split_title(title: str, generations: dict[str, int]) -> tuple[str, int] | None:
     normalized = title.replace("_", "·")
     for name in ORDER:
         if not normalized.startswith(name):
             continue
-        generation = next((value for suffix, value in GENERATION_SUFFIX.items() if suffix in normalized), None)
+        generation = generations.get(normalized[len(name):].lstrip("·"))
         if generation:
             return name, generation
     return None
@@ -304,6 +303,7 @@ def main() -> None:
                 "cost": rule_materials(rule),
             }
 
+    generations = {info["阶段"]: info["阶段序号"] for info in build_ammo_rank_map(styles, strings).values()}
     blocks = []
     all_icon_codes: set[str] = set()
     for style in styles:
@@ -312,7 +312,7 @@ def main() -> None:
         if not block_item or not group_item:
             continue
         title = first_text(strings, number(block_item, 5))
-        parsed = split_title(title)
+        parsed = split_title(title, generations)
         if not parsed:
             continue
         source_secondary, generation = parsed

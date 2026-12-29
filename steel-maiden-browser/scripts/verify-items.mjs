@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { collectionTotals } from "../app/itemCollections.ts";
 const data = JSON.parse(fs.readFileSync(new URL("../public/data/item-catalog.json", import.meta.url), "utf8"));
 const items = data.items;
 assert.equal(items.length, data.audit.count);
@@ -67,9 +68,9 @@ for (const [id,cooldownId,hours,description] of timed) {
 }
 for (const id of [203,205,213]) assert.match(find(id).uses.join(" "), /到期后扣除超出/);
 for (const id of [200,209]) assert.match(find(id).uses.join(" "), /枯竭中辖区占领后同样有效/);
-assert.equal(data.audit.saleCount, 127);
+assert.equal(data.audit.saleCount, 129);
 const sold = items.filter((r) => r.sale);
-assert.equal(sold.length, 127);
+assert.equal(sold.length, 129);
 assert.equal(sold.filter((r) => r.sale.conditions.length).length, 2);
 for (const r of sold) {
   assert.equal(r.sale.quantity, 1);
@@ -79,6 +80,19 @@ for (const r of sold) {
   assert.ok(r.source.saleAwardTableIds.length && r.sale.rewards.length);
 }
 const saleAmounts = (id) => Object.fromEntries(find(id).sale.rewards.map((r) => [r.name, r.amount]));
+assert.deepEqual(saleAmounts(4447), {"军用罐头":1});
+assert.deepEqual(saleAmounts(4448), {"军用罐头":2});
+const { boxes, factorId } = data.collections;
+assert.equal(factorId, 30);
+assert.deepEqual(boxes.map(b => b.number), Array.from({length:12}, (_,i) => i+1));
+assert.equal(new Set(boxes.flatMap(b => b.options.map(o=>o.id))).size, 36);
+for (const box of boxes) {
+  assert.ok(find(box.id).image && box.sources.length);
+  assert.deepEqual(box.options.map(o=>o.weight), [5000000,3500000,1500000]);
+  for (const o of box.options) assert.ok(find(o.id).image && o.hours > 0);
+}
+const totals = collectionTotals(boxes, {4502:1, 4504:1, 4505:2});
+assert.deepEqual([totals.active,totals.hourly,totals.day,totals.total], [2,24,420,486]);
 assert.deepEqual(saleAmounts(4436), {"特战招募卡":4});
 for (let id=4428; id<=4443; id++) assert.deepEqual(saleAmounts(id), {"特战招募卡":4});
 assert.deepEqual(saleAmounts(17), {"源铁":60});
@@ -92,7 +106,7 @@ assert.deepEqual(saleAmounts(4425), {"军用罐头":1});
 assert.deepEqual(saleAmounts(4426), {"军用罐头":2});
 assert.match(find(4110).sale.conditions[0], /18-4.*第1战斗节点达到B评价/);
 assert.match(find(4115).sale.conditions[0], /EXPANSION/);
-assert.deepEqual(data.audit.saleTagWithoutRecipe, [4138,4140,4141,4392,4447,4448]);
+assert.deepEqual(data.audit.saleTagWithoutRecipe, [4138,4140,4141,4392,4463,4464]);
 for (const id of data.audit.saleTagWithoutRecipe) {
   assert.equal(find(id).sale, null);
   assert.deepEqual(find(id).source.saleRuleIds, []);

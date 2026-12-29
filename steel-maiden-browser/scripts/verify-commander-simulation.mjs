@@ -22,7 +22,7 @@ assert.deepEqual([1,2,3].map(p=>settings90[`榴弹-${p}`]),[16,13,9]);
 assert.deepEqual([1,2,3].map(p=>settings90[`综合索敌-${p}`]),[14,10,6]);
 // Research is usable only when every native prerequisite has been met, not
 // merely when its display column appears accessible.
-for(const commanderLevel of [1,4,25,48,60,90,147]) {
+for(const commanderLevel of [1,4,25,48,60,90,130,131,146,147,176]) {
   const settings=commanderTechnologySettings(technology,commanderLevel);
   const craftLevels=new Map([[1,commanderLevel]]);
   for(const block of technology.blocks) {
@@ -37,7 +37,12 @@ for(const commanderLevel of [1,4,25,48,60,90,147]) {
     }
   }
 }
-const maximum=commanderTechnologySettings(technology,147);
+assert.equal(technology.commanderLimits.maximumRequiredLevel,176);
+const body4 = technology.blocks.find(b=>b.id==="综合车身-4");
+assert.equal(body4.nodes.length,18);
+assert.equal(commanderTechnologySettings(technology,130)[body4.id] ?? 0,0);
+assert.equal(commanderTechnologySettings(technology,131)[body4.id],1);
+const maximum=commanderTechnologySettings(technology,technology.commanderLimits.maximumRequiredLevel);
 for(const block of technology.blocks){assert.equal(maximum[block.id],16);for(const node of block.nodes)assert.equal(maximum[researchCraftKey(node.craftId)],1);}
 const cricket=cards.find(c=>c.id===6021);
 assert.equal(commanderPhase(cricket,35,147,rules).number,1,'蟋蟀H cannot light two stars before the level-60 honor gate');
