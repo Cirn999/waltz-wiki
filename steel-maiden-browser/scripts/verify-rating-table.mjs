@@ -35,6 +35,8 @@ assert.equal(unique.size, 142);
 assert.equal(resolveRatingName("IS-7", archive.rows), 6761);
 assert.equal(archive.rows.find((row) => row.id === 6761).tank, "718工程");
 assert.equal(resolveRatingName("兰森", archive.rows), 7721);
+assert.equal(resolveRatingName("普希", archive.rows), 9993);
+assert.equal(resolveRatingName("普希（圣诞装）", archive.rows), 8431);
 assert.throws(() => resolveRatingName("原站新增但档案未收录的角色", archive.rows), /无法匹配/);
 
 const corruptions = [
