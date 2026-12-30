@@ -21,7 +21,7 @@ try {
   const errors = [];
   let stageRequests = 0;
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("request", (request) => { if (request.url().endsWith("/data/stage-catalog.json")) stageRequests++; });
+  page.on("request", (request) => { if (new URL(request.url()).pathname.endsWith("/data/stage-catalog.json")) stageRequests++; });
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   assert.equal(stageRequests, 0, "Terrain data is loaded on demand");
   await openTerrain(page);
@@ -119,7 +119,7 @@ try {
 
   const retryPage = await browser.newPage();
   let failures = 0;
-  await retryPage.route("**/data/stage-catalog.json", (route) => failures++ === 0 ? route.fulfill({ status: 503, body: "temporarily unavailable" }) : route.continue());
+  await retryPage.route("**/data/stage-catalog.json*", (route) => failures++ === 0 ? route.fulfill({ status: 503, body: "temporarily unavailable" }) : route.continue());
   await retryPage.goto(baseUrl, { waitUntil: "networkidle" }); await openTerrain(retryPage);
   await retryPage.getByRole("heading", { name: "地形加载失败", exact: true }).waitFor();
   await retryPage.getByRole("button", { name: "重试加载", exact: true }).click();

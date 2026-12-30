@@ -1,3 +1,4 @@
+import { fetchArchiveData } from "./archiveData.ts";
 import type { StoryCharacter } from "./storyTypes";
 import type { StoryChatFrame } from "./StoryChatLine";
 
@@ -45,7 +46,7 @@ export function isMaidenQuotes(value: unknown, cardId: number): value is MaidenQ
 export async function loadMaidenQuotes(cardId: number, signal: AbortSignal): Promise<MaidenQuotes> {
   const existing = cache.get(cardId);
   if (existing) return existing;
-  const response = await fetch("/data/maiden-quotes/" + cardId + ".json", { signal });
+  const response = await fetchArchiveData("/data/maiden-quotes/" + cardId + ".json", signal);
   if (!response.ok) throw new Error("台词数据加载失败");
   const data: unknown = await response.json();
   if (!isMaidenQuotes(data, cardId)) throw new Error("台词数据格式不正确");

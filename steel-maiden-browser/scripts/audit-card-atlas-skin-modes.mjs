@@ -108,13 +108,13 @@ try {
   await entry(7002, chosen.id).waitFor();
   // Uncached data load failure in separate mode must expose a working retry.
   const failure = await context.newPage();
-  await failure.route("**/data/maiden-skins.json", (route) => route.fulfill({ status: 503, body: "unavailable" }));
+  await failure.route("**/data/maiden-skins.json*", (route) => route.fulfill({ status: 503, body: "unavailable" }));
   await failure.goto(url, { waitUntil: "networkidle" });
   const group = failure.locator(".primary-nav-group").filter({ has: failure.getByRole("button", { name: "钢舞姬", exact: true }) });
   await group.locator(".primary-nav-trigger").click(); await group.getByRole("menuitem", { name: /卡牌图鉴/ }).click();
   await failure.getByRole("button", { name: "皮肤分散", exact: true }).click();
   await failure.getByRole("button", { name: "重新加载皮肤", exact: true }).waitFor();
-  await failure.unroute("**/data/maiden-skins.json"); await failure.getByRole("button", { name: "重新加载皮肤", exact: true }).click();
+  await failure.unroute("**/data/maiden-skins.json*"); await failure.getByRole("button", { name: "重新加载皮肤", exact: true }).click();
   await failure.locator('.atlas-entry:not([data-skin-id="0"])').first().waitFor();
   assert.equal(await failure.locator(".atlas-skin-status").count(), 0);
   await failure.close();

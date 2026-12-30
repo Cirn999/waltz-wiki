@@ -1,3 +1,4 @@
+import { fetchArchiveData } from "./archiveData.ts";
 import { isArchiveArtPath } from "./archiveAssets.ts";
 
 export type MaidenSkin = { id: number; name: string; painter: string; modelId: number; image: string; headImage?: string };
@@ -15,7 +16,7 @@ function isSkin(value: unknown): value is MaidenSkin {
 
 export function loadMaidenSkins(): Promise<SkinDataset> {
   if (!pending) {
-    pending = fetch("/data/maiden-skins.json").then(async (response) => {
+    pending = fetchArchiveData("/data/maiden-skins.json").then(async (response) => {
       if (!response.ok) throw new Error(`皮肤资料加载失败：HTTP ${response.status}`);
       const data: unknown = await response.json();
       if (!data || typeof data !== "object" || !("version" in data) || data.version !== 1

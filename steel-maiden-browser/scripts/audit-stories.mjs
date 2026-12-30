@@ -152,7 +152,7 @@ try {
   const longFrames=[...unique.sort((a,b)=>(b.text.length+(b.text.match(/\n/g)?.length??0)*40)-(a.text.length+(a.text.match(/\n/g)?.length??0)*40)).slice(0,24),...presentation].map((f,i)=>({...f,id:`test-${i}`,section:0}));
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   const sample=await context.newPage();
-  await sample.route('**/data/stories/-10000.json',r=>r.fulfill({json:{...opening,frames:longFrames,sections:[{id:'long-native-text',name:'原文长台词校验',start:0,count:longFrames.length,scripts:[]}]}}));
+  await sample.route('**/data/stories/-10000.json*',r=>r.fulfill({json:{...opening,frames:longFrames,sections:[{id:'long-native-text',name:'原文长台词校验',start:0,count:longFrames.length,scripts:[]}]}}));
   await sample.goto(process.argv[2] || 'http://127.0.0.1:3100',{waitUntil:'networkidle'});
   await sample.getByRole('navigation',{name:'主要栏目'}).getByRole('button',{name:'关卡',exact:true}).click();
   await sample.getByRole('menuitem',{name:/^剧情一览/}).click();

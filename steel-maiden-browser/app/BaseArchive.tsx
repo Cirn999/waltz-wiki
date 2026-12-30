@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- original client map and sprites */
+import { fetchArchiveData } from "./archiveData.ts";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { baseDuration, baseGoodsOffers, type BaseBuilding, type BaseCatalog, type BaseGoods, type BaseResource } from "./baseTypes";
@@ -7,7 +8,7 @@ import "./base.css";
 
 let request: Promise<BaseCatalog> | undefined;
 function loadBase() {
-  if (!request) request = fetch("/data/base-catalog.json").then(async r => {
+  if (!request) request = fetchArchiveData("/data/base-catalog.json").then(async r => {
     if (!r.ok) throw new Error("根据地资料加载失败，请重试。");
     const d = await r.json() as BaseCatalog;
     if (d.schemaVersion !== 2 || d.buildings?.length !== 8 || !Array.isArray(d.military) || !Array.isArray(d.port?.goods) || !d.port.ui?.tile || d.port.goods.some(g => !g.shop?.image)) throw new Error("根据地资料不完整，请重试。");

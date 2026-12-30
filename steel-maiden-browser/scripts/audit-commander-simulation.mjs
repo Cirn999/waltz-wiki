@@ -120,7 +120,7 @@ try{
     await dialog.getByRole('button',{name:'关闭战术选择'}).click();
   }
   const retryContext=await browser.newContext();const retryPage=await retryContext.newPage();
-  await retryPage.route('**/data/loadout-rules.json',route=>route.fulfill({status:503,body:'Test failure'}),{times:1});
+  await retryPage.route('**/data/loadout-rules.json*',route=>route.fulfill({status:503,body:'Test failure'}),{times:1});
   await retryPage.goto(url,{waitUntil:'networkidle'});await openAttributeTable(retryPage);
   await retryPage.getByRole('spinbutton',{name:'指挥官等级',exact:true}).fill('90');
   await retryPage.getByRole('alert').waitFor();

@@ -105,17 +105,17 @@ try {
 
   // Verify failure/retry without relying on a warmed module-level data cache.
   const failure = await context.newPage();
-  await failure.route("**/data/maiden-skins.json", (route) => route.fulfill({ status: 503, body: "unavailable" }));
+  await failure.route("**/data/maiden-skins.json*", (route) => route.fulfill({ status: 503, body: "unavailable" }));
   await failure.goto(url, { waitUntil: "networkidle" });
   const group = failure.locator(".primary-nav-group").filter({ has: failure.getByRole("button", { name: "钢舞姬", exact: true }) });
-  const failedResponse = failure.waitForResponse((response) => response.url().endsWith("/data/maiden-skins.json") && response.status() === 503);
+  const failedResponse = failure.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/data/maiden-skins.json") && response.status() === 503);
   await group.locator(".primary-nav-trigger").click(); await group.getByRole("menuitem", { name: /卡牌图鉴/ }).click();
   await failedResponse;
   await failure.locator('.atlas-entry[data-maiden-id="6015"] button').scrollIntoViewIfNeeded();
   await failure.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await failure.locator('.atlas-entry[data-maiden-id="6015"] button').click({ button: "right" });
   const retry = failure.getByRole("menuitem", { name: "重新加载" }); await retry.waitFor();
-  await failure.unroute("**/data/maiden-skins.json"); await retry.click();
+  await failure.unroute("**/data/maiden-skins.json*"); await retry.click();
   await failure.getByRole("menuitemradio", { name: skins.rows[6015][0].name, exact: true }).waitFor();
   await failure.close();
   assert.deepEqual(errors, []);

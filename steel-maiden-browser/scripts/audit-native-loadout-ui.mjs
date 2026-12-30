@@ -18,7 +18,7 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   let unavailable = true;
-  await page.route('**/data/loadout-rules.json', (route) => unavailable ? route.fulfill({ status: 503, body: 'intentional regression-test failure' }) : route.continue());
+  await page.route('**/data/loadout-rules.json*', (route) => unavailable ? route.fulfill({ status: 503, body: 'intentional regression-test failure' }) : route.continue());
   await page.goto(process.argv[2] || 'http://localhost:3100', { waitUntil: 'networkidle' });
   await openAttributeTable(page);
   await page.locator('.search-box input').fill(maiden.tank);

@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- original client reward sprites */
+import { fetchArchiveData } from "./archiveData.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameTask, TaskCatalog, TaskCondition } from "./taskTypes";
 import { taskHiddenReason, taskRewardLabel } from "./taskAvailability";
@@ -7,7 +8,7 @@ import "./tasks.css";
 
 let request: Promise<TaskCatalog> | undefined;
 function loadTasks() {
-  if (!request) request = fetch("/data/task-catalog.json").then(async (response) => {
+  if (!request) request = fetchArchiveData("/data/task-catalog.json").then(async (response) => {
     if (!response.ok) throw new Error(`任务数据加载失败（${response.status}）`);
     const data = await response.json() as TaskCatalog;
     if (data.schemaVersion !== 1 || !Array.isArray(data.tasks) || data.categories?.length !== 5) throw new Error("任务数据不完整，请重试。");

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { loadNativeLoadoutRules } from "./nativeLoadout";
+import { loadNativeLoadoutRules, resetNativeLoadoutRules } from "./nativeLoadout";
 import { starPromotions } from "./starPromotions";
 import { commanderMagicPaths, parseCommanderLevel, type CommanderCard, type CommanderResult } from "./commanderSimulation";
 import type { SimMagicData, SimTechData } from "./loadoutMath";
@@ -50,5 +50,5 @@ export function useCommanderSimulation({ input, tacticTrend, enabled, maidens, l
     ? "缺少培养上限计算数据，请刷新页面后重试" : "";
   return { active,commanderLevel:parsed.level,result:active ? current?.result??null : null,
     pending:enabled && active && !parsed.error && !dataError && !current,
-    error:active ? parsed.error || dataError || current?.error || "" : "", retry:() => setAttempt((value) => value+1) };
+    error:active ? parsed.error || dataError || current?.error || "" : "", retry:() => { resetNativeLoadoutRules(); setAttempt((value) => value+1); } };
 }

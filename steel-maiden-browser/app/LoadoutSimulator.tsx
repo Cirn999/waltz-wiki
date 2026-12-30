@@ -7,7 +7,7 @@ import GenerationTabs, { GenerationIcon } from "./GenerationTabs";
 import CraftProperties from "./CraftProperties";
 import AmmoEfficiency from "./AmmoEfficiency";
 import { assessmentIcon, equipmentAssessment, magicAssessment } from "./loadoutAssessment";
-import { loadNativeLoadoutRules, type NativeLoadoutRules } from "./nativeLoadout";
+import { loadNativeLoadoutRules, resetNativeLoadoutRules, type NativeLoadoutRules } from "./nativeLoadout";
 import { getGlobalTechnology, getServerTechnology, subscribeGlobalTechnology, updateGlobalTechnology } from "./loadoutTechnology";
 import { deliverPng, useAndroidGalleryBridge } from "./imageDelivery";
 import {
@@ -268,7 +268,7 @@ export default function LoadoutSimulator({ maiden, equipment, technology, magic,
         </div>
         <div className="sim-top-controls"><label>等级 <input type="number" min={1} max={99} value={config.level} onChange={(event) => changeVehicleLevel(Number(event.target.value))} aria-label="钢舞姬等级" /></label><span className="sim-stars" aria-label={`${starCount(config.level)}星`}>{"★".repeat(starCount(config.level))}{"☆".repeat(3 - starCount(config.level))}</span><button className="share-export-hide" type="button" onClick={resetVehicle}>重置本车</button><button className="sim-share share-export-hide" type="button" onClick={share} disabled={shareState === "working"}>{shareState === "working" ? (androidGallery ? "正在保存…" : "正在复制…") : shareState === "saved" ? "已保存到相册" : shareState === "copied" ? "已复制图片" : shareState === "error" ? (androidGallery ? "保存失败，重试" : "复制失败，重试") : (androidGallery ? "保存图片到相册" : "复制分享图")}</button><button className="sim-close share-export-hide" type="button" onClick={onClose} aria-label="返回钢舞姬详情">×</button></div>
       </header>
-      {!result && <div className="sim-growth-status" role={calculationError ? "alert" : "status"}>{calculationError ? `暂不能计算：${calculationError}` : "正在加载原生配装计算数据…"}{rulesError && <button type="button" onClick={() => { setRulesError(""); setRulesRetry((value) => value + 1); }}>重试</button>}</div>}
+      {!result && <div className="sim-growth-status" role={calculationError ? "alert" : "status"}>{calculationError ? `暂不能计算：${calculationError}` : "正在加载原生配装计算数据…"}{rulesError && <button type="button" onClick={() => { resetNativeLoadoutRules(); setRulesError(""); setRulesRetry((value) => value + 1); }}>重试</button>}</div>}
       <div className="sim-stat-strip" aria-live="polite">{simStats.map(({ key, label }) => <div className="sim-stat" key={key}><span>{attributeIcons[label] && <img src={attributeIcons[label]} alt="" />}{label}</span><strong>{formatted(result?.values[key] ?? null)}</strong></div>)}{(["fireproof", "homogeneity", "coverage"] as const).map((key) => { const label = { fireproof: "阻燃", homogeneity: "均质", coverage: "覆盖" }[key]; return <div className="sim-stat sim-grade" key={key} title={result ? `${label}：原生静态面板 ${formatted(result.grades[key].value)}，其中装备贡献 ${result.gradeBonuses[key] >= 0 ? "+" : ""}${result.gradeBonuses[key]}；不计战斗中触发的临时效果` : "原生配装数据加载中"}><span>{attributeIcons[label] && <img src={attributeIcons[label]} alt="" />}{label}</span><strong>{result?.grades[key].grade ?? "—"}</strong><small>{formatted(result?.grades[key].value ?? null)}</small></div>; })}</div>
       <div className="sim-content-grid">
         <section className="sim-panel sim-build-panel" aria-label="弹药工艺与装备">

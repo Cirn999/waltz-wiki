@@ -88,7 +88,7 @@ try {
   }
   // Failed fetch is distinct from genuinely absent dialogue; retry works.
   let fail = true;
-  await page.route("**/data/maiden-quotes/6242.json",route=>fail?route.fulfill({status:503,body:"offline"}):route.continue());
+  await page.route("**/data/maiden-quotes/6242.json*",route=>fail?route.fulfill({status:503,body:"offline"}):route.continue());
   const section = await open(6242);
   assert.equal(await section.getByRole("alert").count(),1);
   fail=false;

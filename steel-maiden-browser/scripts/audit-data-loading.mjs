@@ -13,7 +13,7 @@ const executablePath = (await fs.readdir(playwrightRoot, { withFileTypes: true }
 const browser = await chromium.launch({ headless: true, executablePath });
 try {
   const page = await browser.newPage();
-  const maidenUrl = "**/data/maidens.json";
+  const maidenUrl = "**/data/maidens.json*";
   await page.route(maidenUrl, (route) => route.fulfill({ status: 503, body: "Unavailable" }));
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "数据加载失败" }).waitFor();
@@ -22,7 +22,7 @@ try {
   await page.getByRole("button", { name: "重试加载" }).click();
   await page.locator(".atlas-album-avatars").waitFor();
 
-  const technologyUrl = "**/data/technology-catalog.json";
+  const technologyUrl = "**/data/technology-catalog.json*";
   await page.route(technologyUrl, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "数据加载失败" }).waitFor();

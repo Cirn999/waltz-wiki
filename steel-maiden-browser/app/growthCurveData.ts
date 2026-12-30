@@ -1,3 +1,4 @@
+import { fetchArchiveData, readRosterData } from "./archiveData.ts";
 export type GrowthStatKey = "durability" | "power" | "piercing" | "armor";
 export type GrowthCurveRow = Record<GrowthStatKey, (number | null)[]>;
 export type GrowthCurveDataset = { minLevel: number; maxLevel: number; rows: Record<string, GrowthCurveRow> };
@@ -13,7 +14,7 @@ export function isGrowthCurveRow(value: unknown): value is GrowthCurveRow {
 
 export function loadGrowthCurves(): Promise<GrowthCurveDataset> {
   if (!datasetPromise) {
-    datasetPromise = fetch("/data/growth-curves.json")
+    datasetPromise = readRosterData(reload => fetchArchiveData("/data/growth-curves.json", undefined, reload)
       .then(async (response) => {
         if (!response.ok) throw new Error(`成长数据加载失败：HTTP ${response.status}`);
         const data: unknown = await response.json();
@@ -22,7 +23,7 @@ export function loadGrowthCurves(): Promise<GrowthCurveDataset> {
           throw new Error("成长数据格式不正确");
         }
         return data as GrowthCurveDataset;
-      })
+      }), data => data.rows, "成长数据")
       .catch((error: unknown) => {
         datasetPromise = null;
         throw error;

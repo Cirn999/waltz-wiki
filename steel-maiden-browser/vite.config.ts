@@ -48,6 +48,8 @@ export default defineConfig(async () => {
     // Static hosting only: use Vite's asset base, not Next's route basePath.
     // vinext's static prerenderer visits '/' even when basePath is configured.
     base: process.env.ARCHIVE_BASE_PATH ? `${process.env.ARCHIVE_BASE_PATH}/` : '/',
+    // One cache namespace per build, including local exports without Git metadata.
+    define: { __ARCHIVE_VERSION__: JSON.stringify(process.env.GITHUB_SHA || Date.now().toString(36)) },
     css: { postcss: { plugins: [tailwindcss()] } },
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }

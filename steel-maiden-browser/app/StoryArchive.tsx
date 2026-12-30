@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- native story backgrounds, UI atlas and character art */
+import { fetchArchiveData } from "./archiveData.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { StoryCatalog, StoryContent, StoryFrame, StoryMap } from "./storyTypes";
@@ -11,7 +12,7 @@ import "./stories.css";
 let catalogRequest:Promise<StoryCatalog>|undefined;
 const contentRequests=new Map<number,Promise<StoryContent>>();
 function loadCatalog() {
-  return catalogRequest ??= fetch("/data/story-catalog.json").then(async r=>{
+  return catalogRequest ??= fetchArchiveData("/data/story-catalog.json").then(async r=>{
     if(!r.ok) throw new Error(`剧情目录加载失败（${r.status}）`);
     const data=await r.json() as StoryCatalog;
     if(data.schemaVersion!==1 || !Array.isArray(data.maps) || !data.characters) throw new Error("剧情目录格式不正确");
@@ -21,7 +22,7 @@ function loadCatalog() {
 function loadStory(id:number) {
   let request=contentRequests.get(id);
   if(!request) {
-    request=fetch(`/data/stories/${id}.json`).then(async r=>{
+    request=fetchArchiveData(`/data/stories/${id}.json`).then(async r=>{
       if(!r.ok) throw new Error(`剧情内容加载失败（${r.status}）`);
       const data=await r.json() as StoryContent;
       if(data.schemaVersion!==1 || data.id!==id || !Array.isArray(data.frames) || !Array.isArray(data.sections)) throw new Error("剧情内容格式不正确");

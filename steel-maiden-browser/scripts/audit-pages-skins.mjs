@@ -86,7 +86,7 @@ export async function auditPagesSkins(page, baseUrl) {
   // treating an HTTP 200 validation error as a successfully loaded skin list.
   const retryPage = await page.context().newPage();
   try {
-    await retryPage.route("**/data/maiden-skins.json", (route) => route.fulfill({ status: 503, body: "unavailable" }));
+    await retryPage.route("**/data/maiden-skins.json*", (route) => route.fulfill({ status: 503, body: "unavailable" }));
     await retryPage.goto(baseUrl, { waitUntil: "networkidle" });
     await retryPage.getByRole("button", { name: "钢舞姬", exact: true }).click();
     await retryPage.getByRole("menuitem", { name: /^卡牌图鉴/ }).click();
@@ -95,7 +95,7 @@ export async function auditPagesSkins(page, baseUrl) {
     await retryPage.locator('.atlas-entry[data-maiden-id="6132"] button').first().click({ button: "right" });
     const retry = retryPage.getByRole("menuitem", { name: "重新加载", exact: true });
     await retry.waitFor();
-    await retryPage.unroute("**/data/maiden-skins.json");
+    await retryPage.unroute("**/data/maiden-skins.json*");
     await retry.click();
     await retryPage.getByRole("menuitemradio", { name: skinRows[6132][0].name, exact: true }).waitFor();
   } finally { await retryPage.close(); }

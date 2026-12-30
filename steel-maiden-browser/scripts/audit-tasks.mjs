@@ -104,7 +104,7 @@ try {
   // A failed catalog load must be recoverable without reloading the entire app.
   const retryPage = await browser.newPage();
   let calls = 0;
-  await retryPage.route("**/data/task-catalog.json", (route) => ++calls === 1 ? route.fulfill({ status: 503, body: "unavailable" }) : route.continue());
+  await retryPage.route("**/data/task-catalog.json*", (route) => ++calls === 1 ? route.fulfill({ status: 503, body: "unavailable" }) : route.continue());
   await retryPage.goto(process.argv[2] || "http://127.0.0.1:56501", { waitUntil: "networkidle" });
   await retryPage.getByRole("button", { name: "手册", exact: true }).click();
   await retryPage.getByRole("menuitem", { name: /^任务/ }).click();

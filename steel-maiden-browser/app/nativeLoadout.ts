@@ -1,3 +1,4 @@
+import { fetchArchiveData, readRosterData } from "./archiveData.ts";
 /** Portable implementation of Unit_Set's panel pipeline, not display-card arithmetic.
  * Native reference and instruction-backed fixtures live in analysis_apk/tools.
  */
@@ -29,14 +30,28 @@ export function nativeInitialState(data: NativeLoadoutRules, cardId: number, pha
 }
 
 let pending: Promise<NativeLoadoutRules> | null = null;
+let retryRequested = false;
+export function resetNativeLoadoutRules() {
+  pending = null;
+  retryRequested = true;
+}
+
 export function loadNativeLoadoutRules(): Promise<NativeLoadoutRules> {
-  if (!pending) pending = fetch('/data/loadout-rules.json').then(async (response) => {
+  if (pending) return pending;
+  const refresh = retryRequested;
+  retryRequested = false;
+  const request = readRosterData(async reload => {
+    const response = await fetchArchiveData('/data/loadout-rules.json', undefined, reload);
     if (!response.ok) throw new Error('配装计算数据加载失败');
     const data = await response.json() as NativeLoadoutRules;
     if (data.version !== 1 || !data.cards || !data.templates || !data.rules || !data.effects || !data.params || !data.groups || !data.traitTypes || !data.propertyDefaults || !data.equipmentTrends) throw new Error('配装计算数据版本不匹配');
     return data;
-  }).catch((error: unknown) => { pending = null; throw error; });
-  return pending;
+  }, data => data.cards, "配装规则", refresh).catch((error: unknown) => {
+    if (pending === request) pending = null;
+    throw error;
+  });
+  pending = request;
+  return request;
 }
 
 /** combineFunctionParamList adds every matching input to the configured default. */

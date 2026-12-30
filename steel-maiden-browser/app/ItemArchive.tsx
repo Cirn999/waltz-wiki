@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Original locally exported game sprites. */
+import { fetchArchiveData } from "./archiveData.ts";
 import { useEffect, useMemo, useState } from "react";
 import ItemExchangeDialog, { type ExchangeMaiden, type ItemExchange } from "./ItemExchangeDialog";
 import "./items.css";
@@ -28,7 +29,7 @@ export default function ItemArchive({ maidens, onOpenMaiden }: { maidens: Exchan
   const exchangeMap = useMemo(() => new Map((catalog?.exchanges ?? []).map((e) => [e.id, e])), [catalog]);
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/data/item-catalog.json", { signal: controller.signal }).then(async (res) => {
+    fetchArchiveData("/data/item-catalog.json", controller.signal).then(async (res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json() as Catalog;
       if (data.schemaVersion !== 1 || !Array.isArray(data.items)) throw new Error("道具数据格式不正确");

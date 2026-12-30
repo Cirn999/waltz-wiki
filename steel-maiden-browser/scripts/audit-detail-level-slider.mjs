@@ -101,7 +101,7 @@ try {
   assert.deepEqual(errors, []);
 
   const failure = await browser.newPage();
-  await failure.route("**/data/growth-curves.json", (route) => route.fulfill({ status: 503, body: "unavailable" }));
+  await failure.route("**/data/growth-curves.json*", (route) => route.fulfill({ status: 503, body: "unavailable" }));
   await failure.goto(baseUrl, { waitUntil: "networkidle" });
   await openAttributeTable(failure);
   await failure.locator(".table-avatar").first().click();
@@ -111,7 +111,7 @@ try {
   for (const bubble of await failure.locator(".detail-promotion-bubble").all()) assert.equal(await bubble.isDisabled(), true);
   await failure.locator(".detail-level-marks").getByRole("button", { name: "60级", exact: true }).click();
   assert.equal(await failure.locator(".detail-toolbar h3").innerText(), "60级基础属性");
-  await failure.unroute("**/data/growth-curves.json");
+  await failure.unroute("**/data/growth-curves.json*");
   await failure.getByRole("button", { name: "重试", exact: true }).click();
   await failure.waitForFunction(() => document.querySelector("#detail-level")?.disabled === false);
   console.log(JSON.stringify({ ok: true, levelsVerified: 99, dragUpdatesBeforeRelease: true, viewports: [1440, 1152, 768, 390, 320], rankingAndColonization: true, failureAndRetry: true }));

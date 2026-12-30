@@ -150,13 +150,13 @@ try {
   assert.deepEqual(errors, []);
   // A failed lazy request retains default art and offers a retry.
   const failedPage = await browser.newPage();
-  await failedPage.route("**/data/maiden-skins.json", (route) => route.fulfill({ status: 503, body: "unavailable" }));
+  await failedPage.route("**/data/maiden-skins.json*", (route) => route.fulfill({ status: 503, body: "unavailable" }));
   await failedPage.goto(url, { waitUntil: "networkidle" });
   await openAttributeTable(failedPage);
   await failedPage.locator('tr[data-maiden-id="7002"] .table-avatar').click();
   await failedPage.locator(".portrait-gallery-error").waitFor();
   assert.equal(await failedPage.locator(".portrait-gallery img").count(), 1);
-  await failedPage.unroute("**/data/maiden-skins.json");
+  await failedPage.unroute("**/data/maiden-skins.json*");
   await failedPage.locator(".portrait-gallery-error button").click();
   await failedPage.getByRole("button", { name: "下一套立绘" }).waitFor();
   console.log(JSON.stringify({ vehiclesWithSkins: Object.keys(skins.rows).length, portraits: modelIds.size, names, singleId: single.id, bounds, mobile, screenshot, errors }));

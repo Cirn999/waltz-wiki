@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- local APK art is already pre-sized and encoded as WebP */
 
+import { fetchArchiveData, readRosterData } from "./archiveData.ts";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import MaidenPortraitGallery from "./MaidenPortraitGallery";
@@ -218,8 +219,8 @@ function isColonizationDataset(value: unknown): value is ColonizationDataset {
   return Object.values(value.rows).every((entry) => isRecord(entry) && (["durability", "evasion", "accuracy", "armor", "piercing", "power"] as ColonizationKey[])
     .every((key) => Array.isArray(entry[key]) && entry[key].length === 12 && entry[key].every((bonus: unknown) => typeof bonus === "number" && Number.isFinite(bonus))));
 }
-async function fetchDataFile<T>(url: string, validate: (value: unknown) => value is T, signal: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal });
+async function fetchDataFile<T>(url: string, validate: (value: unknown) => value is T, signal: AbortSignal, reload: boolean): Promise<T> {
+  const response = await fetchArchiveData(url, signal, reload);
   if (!response.ok) throw new Error(`${url} 返回 HTTP ${response.status}`);
   let data: unknown;
   try { data = await response.json(); }
@@ -933,7 +934,7 @@ function ColonizationStatCard({ label, value, rank, statKey, bonuses }: { label:
   const bonus = appliedLevel ? bonuses?.[statKey]?.[appliedLevel - 1] ?? 0 : 0;
   return <div className="colonization-stat-card">
     <span>{label}</span><strong className="colonization-stat-value">{number(value)}{bonus > 0 && <em>（+{bonus}）</em>}</strong>
-    {bonuses ? <div className="colonization-level-control"><label htmlFor={`colonization-${statKey}`}>强殖等级 · 0–12</label><div className="colonization-level-stepper"><button type="button" disabled={stepBase === 0} onClick={() => applyLevel(String(stepBase - 1))} aria-label={`${label}强殖等级减一`}>−</button><input id={`colonization-${statKey}`} type="number" min={0} max={12} step={1} inputMode="numeric" value={draftLevel} onChange={(event) => setDraftLevel(event.target.value)} onBlur={(event) => applyLevel(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") applyLevel(event.currentTarget.value); }} aria-label={`${label}强殖等级，0到12级`} /><button type="button" disabled={stepBase === 12} onClick={() => applyLevel(String(stepBase + 1))} aria-label={`${label}强殖等级加一`}>+</button></div></div> : <small className="colonization-missing">客户端未配置强殖数据</small>}
+    {bonuses ? <div className="colonization-level-control"><label htmlFor={`colonization-${statKey}`}>强殖等级 · 0–12</label><div className="colonization-level-stepper"><button type="button" disabled={stepBase === 0} onClick={() => applyLevel(String(stepBase - 1))} aria-label={`${label}强殖等级减一`}>−</button><input id={`colonization-${statKey}`} type="number" min={0} max={12} step={1} inputMode="numeric" value={draftLevel} onChange={(event) => setDraftLevel(event.target.value)} onBlur={(event) => applyLevel(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") applyLevel(event.currentTarget.value); }} aria-label={`${label}强殖等级，0到12级`} /><button type="button" disabled={stepBase === 12} onClick={() => applyLevel(String(stepBase + 1))} aria-label={`${label}强殖等级加一`}>+</button></div></div> : <small className="colonization-missing">强殖数据缺失，请刷新页面</small>}
     <small className="detail-stat-rank">排名 {rank ? `${rank.rank}/${rank.total}` : "—"}</small>
   </div>;
 }
@@ -2498,11 +2499,17 @@ export default function Home() {
     const controller = new AbortController();
     let cancelled = false;
     Promise.all([
-      fetchDataFile("/data/maidens.json", isMaidenDataset, controller.signal),
-      fetchDataFile("/data/research-tree.json", isResearchDataset, controller.signal),
-      fetchDataFile("/data/equipment-catalog.json", isEquipmentDataset, controller.signal),
-      fetchDataFile("/data/technology-catalog.json", isTechnologyDataset, controller.signal),
-      fetchDataFile("/data/colonization-catalog.json", isColonizationDataset, controller.signal),
+      readRosterData(
+        reload => fetchDataFile("/data/maidens.json", isMaidenDataset, controller.signal, reload),
+        data => Object.fromEntries(data.rows.map(row => [row.id, row])), "角色档案", loadAttempt > 0,
+      ),
+      fetchDataFile("/data/research-tree.json", isResearchDataset, controller.signal, loadAttempt > 0),
+      fetchDataFile("/data/equipment-catalog.json", isEquipmentDataset, controller.signal, loadAttempt > 0),
+      fetchDataFile("/data/technology-catalog.json", isTechnologyDataset, controller.signal, loadAttempt > 0),
+      readRosterData(
+        reload => fetchDataFile("/data/colonization-catalog.json", isColonizationDataset, controller.signal, reload),
+        data => data.rows, "强殖数据", loadAttempt > 0,
+      ),
     ]).then(([maidens, research, equipment, technology, colonization]) => {
       if (cancelled) return;
       setDataset(maidens);

@@ -143,11 +143,11 @@ try {
   await page.screenshot({path:"artifacts/items-desktop.png"});
   await page.getByRole("button",{name:"手册",exact:true}).click();
   await page.getByRole("menuitem",{name:/^任务/}).click();
-  await page.route("**/data/item-catalog.json",(route)=>route.fulfill({status:503,body:"Unavailable"}));
+  await page.route("**/data/item-catalog.json*",(route)=>route.fulfill({status:503,body:"Unavailable"}));
   await page.getByRole("button",{name:"手册",exact:true}).click();
   await page.getByRole("menuitem",{name:/^道具/}).click();
   await page.getByRole("heading",{name:"道具加载失败"}).waitFor();
-  await page.unroute("**/data/item-catalog.json");
+  await page.unroute("**/data/item-catalog.json*");
   await page.getByRole("button",{name:"重试加载"}).click();
   await page.locator(".item-card").first().waitFor();
   assert.deepEqual(errors,[]);
