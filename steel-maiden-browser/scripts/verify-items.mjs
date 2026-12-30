@@ -19,6 +19,38 @@ for (const r of items) {
   }
 }
 const find = (id) => items.find((r) => r.id === id);
+// Check the reverse index against every alternative, not just the first plan.
+const research = JSON.parse(fs.readFileSync(new URL("../public/data/research-tree.json", import.meta.url), "utf8"));
+const expected = new Set();
+for (const recipe of research.recipes) for (const plan of recipe.resourcePlans) {
+  for (const cost of plan.resources) if (find(cost.fundId)) {
+    expected.add(JSON.stringify([cost.fundId, recipe.target.tank, cost.amount]));
+  }
+}
+const actual = new Set();
+for (const item of items) {
+  for (const targets of Object.values(item.materialUses ?? {})) {
+    assert.equal(new Set(targets.map(t => t.name)).size, targets.length);
+    for (const t of targets) {
+      assert.ok(t.amounts.length && t.amounts.every(n => n > 0));
+      assert.equal(new Set(t.amounts).size, t.amounts.length);
+    }
+  }
+  for (const t of item.materialUses?.研发 ?? []) {
+    for (const amount of t.amounts) actual.add(JSON.stringify([item.id, t.name, amount]));
+  }
+}
+assert.deepEqual(actual, expected);
+assert.match(find(4600).uses[0], /弹链狐中型坦克.*496 个/);
+assert.match(find(4294).uses[0], /M26潘兴\(T99\).*1 个/);
+assert.match(find(3008).uses[0], /被帽风帽脱壳硬芯弹.*474 个/);
+assert.ok(find(3003).materialUses.解锁科技.some(t => t.name.endsWith("中型焊接表面硬化装甲") && t.amounts[0] === 6));
+assert.match(find(4129).uses[0], /10 份.*破译/);
+assert.ok(find(4129).possibleRewards.length && !find(4129).fixedRewards.length);
+assert.match(find(4143).uses[0], /10 个.*消化/);
+assert.match(find(4185).uses.join(" "), /超距打击.*74 点.*50 点/);
+assert.match(find(4389).uses[0], /16 或 19 个/);
+for (const id of [4410,4411]) assert.match(find(id).uses[0], /掌中饕客.*1 个/);
 for (const id of [4445, 4446]) {
   assert.equal(find(id).kind, "转服道具");
   assert.equal(find(id).sale, null);

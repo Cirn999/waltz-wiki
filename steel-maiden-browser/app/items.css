@@ -1,4 +1,11 @@
 .item-archive{margin:26px auto 60px;width:calc(100% - 48px);max-width:1560px;color:#233b30}
+.item-card .item-material details{border:0;padding:0;margin:0 0 6px}
+.item-material summary{padding:6px 9px;background:#eaf3dd;border-radius:6px;font-weight:600}
+.item-material input{box-sizing:border-box;width:100%;margin:6px 0 0;padding:7px 8px;font:inherit;font-size:12px;color:inherit;border:1px solid #cad7c4;border-radius:6px}
+.item-material ul{list-style:none;padding:0;margin:0 0 6px}
+.item-material li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid #dce4d7;font-size:12px;line-height:1.5}
+.item-material strong{color:#42611c;text-align:right;flex-shrink:0;max-width:50%}
+.item-material small{color:#875a18;margin-left:5px;white-space:nowrap}
 .item-heading small{letter-spacing:2px;font-size:10px;color:#728172}.item-heading h1{font-size:26px;margin:8px 0}.item-heading h1 span{font-size:13px;font-weight:500;color:#63715d;margin-left:12px}.item-heading p{font-size:12px;color:#63715d;margin:10px 0 20px}
 .item-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;background:#f7f9f3;border:1px solid #d1dbcc;border-radius:16px}
 .item-archive button,.item-archive select,.item-search input{border:1px solid #cad7c4;background:#f8faf5;color:#243b2f;border-radius:8px;min-height:38px;padding:8px 12px;font:inherit;font-size:12px}.item-archive button{cursor:pointer}.item-archive button:hover{border-color:#819e66}.item-archive :focus-visible{outline:2px solid #648529;outline-offset:3px}

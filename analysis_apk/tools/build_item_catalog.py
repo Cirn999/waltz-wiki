@@ -14,6 +14,7 @@ from stage_requirements import parse_cooldowns
 from item_timed_effects import guaranteed_cooldowns, timed_effect_index, describe_timed_effects
 from item_exchanges import build_exchanges
 from item_collections import collections_catalog
+from item_materials import material_index, material_summary, activity_uses
 
 PUBLIC = ROOT/'steel-maiden-browser/public'
 OUTPUT = PUBLIC/'data/item-catalog.json'
@@ -161,6 +162,7 @@ def build(check=False):
             size = min(map(len, matches))
             outfit_cards[fid] = set().union(*(m for m in matches if len(m) == size))
     item_ids = {fid for fid, f in funds.items() if 81 in f['tags'] and set(f['tags']) & {82, 99}}
+    materials = material_index(PUBLIC/'data', item_ids, rules, consumed)
     exchanges, item_exchanges = build_exchanges(commodities, rules, consumes, tables, pools, groups,
         demands, item_ids, text, image, reward, maiden_ids, outfit_cards)
     rows = []
@@ -189,13 +191,15 @@ def build(check=False):
                     'conditions': [sale_condition(d) for d in conditions]}
         kind = '其他'
         gift = [r for r in spending[fid] if set(r['field_40']) & {773, 1702, 1704} and
-            len(consumed(r)) == 1 and consumed(r)[0]['amount'] == 1]
+            len(consumed(r)) == 1 and (consumed(r)[0]['amount'] == 1 or fid == 4129)]
         assert len(gift) <= 1, (fid, [r['rule_id'] for r in gift])
         if gift:
             rule = gift[0]; rule_ids = [rule['rule_id']]
             fixed, possible, effects = use_rewards(rule)
             kind = '消耗品'
             uses.append('每使用 1 个，获得下列奖励。' if not possible else '每使用 1 个按原版奖池发放奖励；随机或条件奖励并非全部获得。')
+            if fid == 4129:
+                uses = [f"每 {consumed(rule)[0]['amount']} 份军事情报可破译 1 次，成功后随机获得物资。"]
             if effects:
                 resolved = describe_timed_effects(timed_effects(rule['rule_id']), timed_index, cooldowns)
                 if resolved:
@@ -229,6 +233,14 @@ def build(check=False):
             if kind == '其他': kind = '可出售道具'
         elif 1701 in f['tags'] and not presence_only:
             uses.append('客户端带有出售标记，但本地未找到对应的仓库出售配方，暂不列出未经确认的出售所得。')
+        targets = materials.get(fid, {})
+        activity = activity_uses(fid, spending[fid], consumed, use_rewards)
+        uses = material_summary(targets) + uses + activity
+        if not uses and targets:
+            uses = ['展开研发用量可按车名查找，每次只消耗所选方案列出的数量。'
+                    if '研发' in targets else '展开科技用量可按科技名称查找。']
+        if kind == '其他' and (targets or activity):
+            kind = '材料'
         if not uses and spending[fid]:
             uses = ['本地配方将此道具列为消耗材料；具体用途与用量以对应研发、兑换或活动界面为准。']
             kind = '材料'
@@ -238,6 +250,7 @@ def build(check=False):
             uses = [description]
         rows.append({'id': fid, 'name': text(f['name_string_id']), 'image': fund_image(fid),
             'category': cats.pop(), 'kind': kind, 'description': description, 'uses': uses,
+            **({'materialUses': targets} if targets else {}),
             'fixedRewards': fixed, 'possibleRewards': possible,
             'sale': sale, 'exchangeIds': item_exchanges[fid],
             'source': {'tags': f['tags'], 'useRuleIds': rule_ids, 'consumeRuleIds': sorted({r['rule_id'] for r in spending[fid]}),

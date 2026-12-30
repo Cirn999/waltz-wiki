@@ -270,7 +270,8 @@ def main() -> None:
     produce_rules = parse_produce_rules(config_path("ProduceRuleInfo.dat"))
     cost_by_craft: dict[int, list[dict[str, Any]]] = {}
     for rule in produce_rules:
-        awarded = [value for item_type, value, _ in rule_awards(rule) if item_type in (0, 1)]
+        # Type 1 awards inventory items, whose IDs can overlap armor technologies.
+        awarded = [value for item_type, value, _ in rule_awards(rule) if item_type == 0]
         if not awarded:
             continue
         materials = rule_materials(rule)

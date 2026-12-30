@@ -61,7 +61,11 @@ try {
     await page.locator(".technology-detail-dialog").waitFor();
     assert.ok(await page.locator(".technology-maiden-matrix button").count() > 0);
     await page.locator(".technology-detail-dialog .modal-close").click();
-    await page.locator(".technology-secondary-panel button", {hasText:"航空机身"}).click();
+    const airframe = page.locator(".technology-secondary-panel button", {hasText:"航空机身"});
+    // Closing the modal can leave the pointer over the sticky navigation on narrow screens.
+    await page.mouse.move(2, 500);
+    await airframe.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await airframe.click();
     assert.equal(await tabs.count(),3);
     assert.equal(await tabs.nth(2).getAttribute("aria-pressed"),"true");
     await page.close();
