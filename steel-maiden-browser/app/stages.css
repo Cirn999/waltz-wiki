@@ -25,6 +25,17 @@
 .stage-entry-costs.is-overlay img{width:24px;height:24px}
 .stage-detail-income-controls{padding:8px 0 14px}
 .stage-drop-amount{font-size:11px;color:#496322;font-weight:700;white-space:nowrap}
+.stage-loot-group{display:block}
+.stage-loot-group+.stage-loot-group{margin-top:10px}
+.stage-loot-group .stage-loot-label{display:flex;align-items:center;gap:7px;margin:0 0 6px;font-size:11px;line-height:1.5;font-weight:700;color:#496322}
+.stage-loot-group .stage-loot-label::after{content:"";height:1px;flex:1;background:#dbe4d3}
+.stage-loot-group[data-loot=random] .stage-loot-label,.stage-loot-group[data-loot=random] .stage-drop-amount{color:#875b22}
+.stage-loot-group[data-loot=random] .stage-loot-label::after{background:#eadfc9}
+.stage-loot-group[data-loot=random] .stage-drops article{background:#fcf7ed;border-color:#ebdfc8}
+.stage-map-drops .stage-loot-group:not([data-loot=all]) .stage-map-drop-grid>span{font-size:11px}
+.stage-map-drops .stage-drop-amount{font-size:inherit}
+.stage-loot-group[data-loot=random] .stage-map-drop-grid>span>span{display:flex;flex-wrap:wrap;column-gap:3px}
+.stage-loot-group:not([data-loot=all]) .stage-drops{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
 .stage-archive button,.stage-dialog button{font:inherit;cursor:pointer}
 .stage-archive button:focus-visible,.stage-dialog button:focus-visible,.stage-archive input:focus-visible,.stage-dialog input:focus-visible,.stage-archive select:focus-visible{outline:3px solid #759d23;outline-offset:3px}
 .stage-archive-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:26px}

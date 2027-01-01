@@ -15,11 +15,59 @@ assert.equal(data.meta.sourceChapters, 527);
 assert.equal(Object.keys(data.nodes).length, 1296);
 assert.deepEqual(data.meta.unresolvedRewards, {});
 assert.deepEqual(data.meta.missingAssets, []);
+const raids = data.maps.filter((m) => m.category === "assault" && !m.simulation);
+assert.equal(Object.values(data.nodes).filter((n) => n.assaultDrops).length, 40);
+assert.equal(data.maps.filter((m) => m.assaultBonus).length, 20);
+for (const map of raids) {
+  const node = data.nodes[map.nodes[0]];
+  assert.equal(!!map.assaultBonus, +map.code <= 20);
+  if (map.assaultBonus) {
+    assert.equal(map.formationReward, undefined);
+    assert.equal(map.assaultBonus.ruleId, 16686000 + Number(map.code));
+    for (const [id, extra] of Object.entries(map.assaultBonus.amounts)) {
+      assert.ok(Number.isInteger(extra) && extra > 0);
+      assert.ok(id === "income:codons" || node.assaultDrops[id]?.amount > 0);
+    }
+  }
+  assert.deepEqual(Object.keys(node.assaultDrops).sort(), [...node.drops].sort());
+  assert.deepEqual(node.assaultDrops["fund:17"], { candidates: [1] });
+  assert.deepEqual(node.assaultDrops["fund:4418"], +map.code <= 37 ? { candidates: [1, 2, 10] } : undefined);
+  assert.deepEqual(node.assaultDrops["fund:3304"], [36, 37].includes(+map.code) ? { candidates: [1] } : undefined);
+  for (const [key, value] of Object.entries(node.assaultDrops)) {
+    if (!value.candidates) assert.ok(Number.isInteger(value.amount) && value.amount > 0, key);
+    assert.deepEqual(node.dropScores[key], [[51, 100]]);
+  }
+}
+assert.deepEqual(data.nodes[531001].assaultDrops["fund:3106"], { amount: 5 });
+assert.equal(data.nodes[514001].assaultDrops["fund:8"].amount, 180);
+assert.equal(raids.find((m) => m.code === "9").assaultBonus.amounts["fund:8"], 80);
+assert.deepEqual(data.nodes[542001].assaultDrops["fund:3104"], { amount: 9 });
 assert.deepEqual(data.meta.requirements.unresolved, []);
 assert.ok(data.meta.requirements.ignoredNoOp > 0);
 assert.ok(data.meta.requirements.ignoredRuntimeProgress > 0);
 const raid5 = data.maps.find((m) => m.mode === "VOL_EXPANSION_05");
 const air5 = data.maps.find((m) => m.mode === "VOL_AIRCRAFT_05");
+assert.equal(Object.values(data.nodes).filter((n) => n.airDrops).length, 30);
+for (const map of data.maps.filter((m) => m.category === "air")) {
+  const node = data.nodes[map.nodes[0]];
+  const n = Number(map.code);
+  if (map.simulation || n > 30) {
+    assert.equal(node.airDrops, undefined);
+    continue;
+  }
+  const expected = {
+    "fund:19": { amount: 1000 },
+    "fund:20": { amount: n % 5 === 0 ? 180 : 30 },
+    "fund:3151": { amount: 10 },
+  };
+  if (n % 5 === 3) expected["fund:3006"] = { amount: 20 };
+  if (n % 5 === 4) expected["fund:3007"] = { amount: 20 };
+  const outfits = { 1: [41041, 41291], 2: [41111, 41081] }[n % 5] ?? [];
+  for (const id of outfits) expected[`fund:${id}`] = { candidates: [1] };
+  assert.deepEqual(node.airDrops, expected, map.name);
+  assert.deepEqual([...node.drops].sort(), Object.keys(expected).sort());
+  for (const key of node.drops) assert.deepEqual(node.dropScores[key], [[51, 100]]);
+}
 assert.ok(raid5.requirements.some((r) => r.craftId === 1 && r.value === 75));
 assert.ok(raid5.requirements.some((r) => r.questId === 51 && r.value === 4 && r.image.endsWith("kjtx-007.webp")));
 assert.ok(raid5.requirements.some((r) => r.text === "全队的演艺才艺总合达到5"));
@@ -289,7 +337,22 @@ try {
     assert.equal(await card.locator(".stage-map-topline .stage-entry-costs img").getAttribute("alt"), material);
     assert.equal(await card.locator(".stage-entry-costs b").innerText(), "1");
     assert.equal(await card.locator(":scope>.stage-entry-costs").count(), 0, "No separate cost row");
-    const expected = [...new Set(map.nodes.flatMap((id) => data.nodes[id].drops))].map((id) => data.rewards[id].name);
+    const expected = name === "突袭"
+      ? ["演算模块 ×32", "实验人偶 ×10", "空勤调令 ×1", "心契核晶 ×1 / 2 / 10"]
+      : ["源铝 ×30", "冷矽云母 ×20", "二手航材 ×10", "虹氨酸 ×1,000"];
+    if (name === "突袭") {
+      assert.equal(await page.locator(".stage-map-drops [data-loot=fixed]").count(), 40);
+      assert.equal(await page.locator(".stage-map-drops .stage-loot-label").filter({ hasText: "含追加" }).count(), 20);
+      const raid9 = page.getByRole("button", { name: "查看地图 新的旅途09", exact: true });
+      assert.equal(await raid9.locator('[data-reward="fund:8"]').textContent(), "源铁 ×260");
+      assert.equal(await page.locator(".stage-map-drops [data-loot=random]").count(), 40);
+      assert.equal(await page.locator('.stage-map-drops [data-loot=random] [data-reward="fund:4418"]').count(), 37);
+    } else {
+      assert.equal(await page.locator(".stage-map-drops [data-loot=fixed]").count(), 30);
+      assert.equal(await page.locator(".stage-map-drops [data-loot=random]").count(), 12);
+      assert.equal(await page.locator(".stage-map-drops [data-loot=random] [data-reward]").count(), 24);
+      assert.equal(await page.locator('.stage-map-drops [data-reward="fund:20"]').filter({ hasText: "×180" }).count(), 6);
+    }
     assert.deepEqual(await card.locator(".stage-map-drop-grid>span>span").allTextContents(), expected);
     for (const viewport of [{ width: 1440, height: 1000 }, { width: 1152, height: 640 }, { width: 390, height: 640 }]) {
       await page.setViewportSize(viewport);
@@ -308,6 +371,11 @@ try {
     }
     await card.click();
     const detail = page.locator(".stage-dialog");
+    assert.deepEqual(await detail.locator(".stage-drops strong").allTextContents(), expected);
+    if (name === "突袭") {
+      assert.deepEqual(await detail.locator(".stage-loot-label").allTextContents(), ["掉落合计（含追加）", "随机掉落"]);
+      assert.equal(await detail.locator('[data-reward="fund:3004"] small').textContent(), "基础 3 + 追加 7");
+    } else assert.deepEqual(await detail.locator(".stage-loot-label").allTextContents(), ["固定掉落"]);
     assert.match(await detail.locator(".stage-entry-costs").innerText(), new RegExp(material));
     assert.equal(await detail.locator(".stage-income-values").count(), 0);
     assert.equal(await detail.locator(".stage-income-panel").count(), 0);
@@ -319,12 +387,13 @@ try {
     await page.getByRole("button", { name: `浏览${categoryName}`, exact: true }).click();
     const card = page.getByRole("button", { name: `查看地图 ${map.name}`, exact: true });
     const currencyDrops = fixedCurrencyDrops(map.nodes.map((id) => data.nodes[id].income), data.income, { progress: 0, score: 92 });
+    const currencyTotal = (drop) => drop.amount + (map.assaultBonus?.amounts[`income:${data.income.resources[drop.index].key}`] ?? 0);
     assert.equal(await card.locator('[data-reward^="income:"]').count(), currencyDrops.length);
     for (const drop of currencyDrops) {
       const entry = card.locator(`[data-reward="income:${data.income.resources[drop.index].key}"]`);
-      assert.match(await entry.innerText(), new RegExp(`×${drop.amount.toLocaleString()}`));
+      assert.match(await entry.innerText(), new RegExp(`×${currencyTotal(drop).toLocaleString("zh-CN")}`));
     }
-    if (categoryName === "突袭") assert.match(await card.locator('[data-reward="income:codons"]').innerText(), /密码子 ×2,500/);
+    if (categoryName === "突袭") assert.match(await card.locator('[data-reward="income:codons"]').innerText(), /密码子 ×4,000/);
     await card.scrollIntoViewIfNeeded();
     await card.locator("img").evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
     await card.screenshot({ path: path.join(root, `.cache/stages-compact-${map.category}-5.png`) });
@@ -337,7 +406,7 @@ try {
       const calculated = fixedCurrencyDrops(map.nodes.map((id) => data.nodes[id].income), data.income, { progress: 0, score: Number(score) });
       for (const drop of calculated) {
         const entry = page.locator(`.stage-dialog [data-reward="income:${data.income.resources[drop.index].key}"]`);
-        assert.match(await entry.locator('strong').innerText(), new RegExp(`×${drop.amount.toLocaleString()}`));
+        assert.match(await entry.locator('strong').innerText(), new RegExp(`×${currencyTotal(drop).toLocaleString("zh-CN")}`));
         assert.equal(await entry.locator('.stage-drop-grades').getAttribute('data-eligible'), String(drop.ranges.some(([lo, hi]) => lo <= Number(score) && Number(score) <= hi)));
       }
     }

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { calculateNodeIncome, DEFAULT_INCOME_SETTINGS, dropGradeLabels, fixedCurrencyDrops, incomeAssessments, INCOME_STORAGE_KEY, mergeScoreRanges, normalizeIncomeSettings, readIncomeSettings, scoreAllows, sumIncome, visibleIncomeIndices } from "./stageIncome";
 import type { IncomeCatalog, IncomeResult, IncomeSettings, ScoreRange } from "./stageIncome";
-import type { EntryRequirement, Reward, StageCatalog, StageMap, StageNode } from "./stageTypes";
+import type { DropQuantity, EntryRequirement, Reward, StageCatalog, StageMap, StageNode } from "./stageTypes";
 import StageYieldOverview from "./StageYieldOverview";
 import { loadStageCatalog } from "./stageCatalogData";
 import "./stages.css";
@@ -49,25 +49,58 @@ function EntryCosts({ map, compact = false }: { map: StageMap; compact?: boolean
   return <span className={`stage-entry-costs${compact ? " is-overlay" : ""}`} aria-label="进图消耗">{!compact && <small>进图消耗</small>}{map.entryCosts.length ? map.entryCosts.map((cost) => <span key={cost.fundId} title={`${cost.name} × ${cost.amount.toLocaleString()}`}><img loading="lazy" src={cost.image} alt={compact ? cost.name : ""} /><span>{!compact && `${cost.name} `}<b>{compact ? "" : "×"}{cost.amount.toLocaleString()}</b></span></span>) : <span className="stage-no-cost">无额外物资消耗</span>}</span>;
 }
 
-type DisplayDrop = Reward & { ranges: ScoreRange[]; amount?: number };
-function displayDrops(nodes: StageNode[], catalog: StageCatalog, settings: IncomeSettings, mergeCurrencies: boolean): DisplayDrop[] {
+type DisplayDrop = Reward & { ranges: ScoreRange[]; quantity?: DropQuantity; breakdown?: string };
+function displayDrops(nodes: StageNode[], catalog: StageCatalog, settings: IncomeSettings, mergeCurrencies: boolean, bonus?: StageMap["assaultBonus"]): DisplayDrop[] {
   const ids = [...new Set(nodes.flatMap((node) => node.drops))];
-  const items: DisplayDrop[] = ids.map((id) => ({ ...catalog.rewards[id], ranges: mergeScoreRanges(nodes.flatMap((node) => node.dropScores[id] ?? [])) }));
+  const amounts = nodes.length === 1 ? nodes[0].assaultDrops ?? nodes[0].airDrops : undefined;
+  const items: DisplayDrop[] = ids.map((id) => ({ ...catalog.rewards[id], quantity: amounts?.[id], ranges: mergeScoreRanges(nodes.flatMap((node) => node.dropScores[id] ?? [])) }));
   if (mergeCurrencies) for (const drop of fixedCurrencyDrops(nodes.map((n) => n.income), catalog.income, settings)) {
     const resource = catalog.income.resources[drop.index];
-    items.push({ ...resource, id: `income:${resource.key}`, kind: "固定资源奖励", slotName: "", slotIcon: "", amount: drop.amount, ranges: drop.ranges });
+    items.push({ ...resource, id: `income:${resource.key}`, kind: "固定资源奖励", slotName: "", slotIcon: "", quantity: { amount: drop.amount }, ranges: drop.ranges });
+  }
+  if (bonus) for (const item of items) {
+    const extra = bonus.amounts[item.id];
+    const base = item.quantity?.amount;
+    if (!extra || base === undefined) continue;
+    item.quantity = { amount: base + extra };
+    item.breakdown = `基础 ${base.toLocaleString("zh-CN")} + 追加 ${extra.toLocaleString("zh-CN")}`;
   }
   return items;
 }
 
+function dropGroups(items: DisplayDrop[], node?: StageNode) {
+  if (!node?.assaultDrops && !node?.airDrops) return [{ key: "all", label: "", items }];
+  return [
+    { key: "fixed", label: items.some((d) => d.breakdown) ? "掉落合计（含追加）" : "固定掉落", items: items.filter((d) => d.quantity?.amount !== undefined) },
+    { key: "random", label: node.airDrops ? "随机掉落（至多一件）" : "随机掉落", items: items.filter((d) => d.quantity?.candidates) },
+  ].filter((group) => group.items.length);
+}
+
+function dropAmount(quantity?: DropQuantity) {
+  if (!quantity) return "";
+  return " ×" + (quantity.candidates ?? [quantity.amount]).map((n) => n.toLocaleString("zh-CN")).join(" / ");
+}
+
 function MapDropPreview({ map, catalog, settings }: { map: StageMap; catalog: StageCatalog; settings: IncomeSettings }) {
   if (!currenciesInLoot(map)) return null;
-  const drops = displayDrops(map.nodes.map((id) => catalog.nodes[id]), catalog, settings, true);
-  return <span className="stage-map-drops"><small>可能掉落 · 受评价及活动条件限制</small><span className="stage-map-drop-grid">{drops.map((reward) => {
-    const grades = dropGradeLabels(reward.ranges, catalog.income).join(" / ");
-    const label = `${reward.name}${reward.amount !== undefined ? ` ×${reward.amount.toLocaleString()}` : ""}`;
-    return <span key={reward.id} data-reward={reward.id} data-eligible={scoreAllows(reward.ranges, settings.score)} title={`${label} · ${grades}`}><RewardIcon reward={reward} /><span>{label}</span></span>;
-  })}</span>{!drops.length && <span className="stage-no-cost">客户端未配置可预览道具</span>}</span>;
+  const nodes = map.nodes.map((id) => catalog.nodes[id]);
+  const drops = displayDrops(nodes, catalog, settings, true, map.assaultBonus);
+  const node = nodes.length === 1 ? nodes[0] : undefined;
+  return <span className="stage-map-drops">
+    {!node?.assaultDrops && !node?.airDrops && <small>可能掉落 · 受评价及活动条件限制</small>}
+    {dropGroups(drops, node).map((group) => <span className="stage-loot-group" data-loot={group.key} key={group.key}>
+      {group.label && <b className="stage-loot-label">{group.label}</b>}
+      <span className="stage-map-drop-grid">{group.items.map((reward) => {
+        const grades = dropGradeLabels(reward.ranges, catalog.income).join(" / ");
+        const amount = dropAmount(reward.quantity);
+        return <span key={reward.id} data-reward={reward.id} data-eligible={scoreAllows(reward.ranges, settings.score)}
+          title={`${group.label} ${reward.name}${amount} · ${reward.breakdown ? reward.breakdown + " · 基础评价 " : ""}${grades}`.trim()}>
+          <RewardIcon reward={reward} /><span>{reward.name}{amount && <b className="stage-drop-amount">{amount}</b>}</span>
+        </span>;
+      })}</span>
+    </span>)}
+    {!drops.length && <span className="stage-no-cost">客户端未配置可预览道具</span>}
+  </span>;
 }
 
 function MapIncome({ map, catalog, nodeIncome }: { map: StageMap; catalog: IncomeCatalog; nodeIncome: Record<string, IncomeResult> }) {
@@ -138,7 +171,7 @@ function MapDetail({ map, catalog, maidens, onOpenMaiden, detailOpen, renderFilt
   const showProgress = !["assault", "air", "messenger", "event"].includes(map.category);
   const hasTotalIncome = visibleIncomeIndices(totalIncome, mergeCurrencies, hideZeroExperience).length > 0;
   const hasNodeIncome = visibleIncomeIndices(nodeIncome[node.id], mergeCurrencies, hideZeroExperience).length > 0;
-  const allDrops = displayDrops([node], catalog, settings, mergeCurrencies);
+  const allDrops = displayDrops([node], catalog, settings, mergeCurrencies, map.assaultBonus);
   const drops = allDrops.filter((d) => `${d.name} ${d.slotName}`.toLowerCase().includes(dropQuery.trim().toLowerCase()));
   // The native dialog must leave the top layer while the maiden sheet is open.
   useLayoutEffect(() => {
@@ -223,13 +256,29 @@ function MapDetail({ map, catalog, maidens, onOpenMaiden, detailOpen, renderFilt
         expanded={showVehicles} onExpand={revealVehicles} onCollapse={() => setShowVehicles(false)} onOpen={onOpenMaiden} />
       <section className="stage-panel stage-drop-panel" aria-label="掉落列表">
         <div className="stage-panel-title"><h4>可能掉落 <small>{allDrops.length} 种</small></h4>{allDrops.length > 12 && <input aria-label="筛选掉落物品" value={dropQuery} onChange={(e) => setDropQuery(e.target.value)} placeholder="查找物品 / 舞装 / 部位" />}</div>
-        <p className="stage-note">保留所有可能掉落，并标注可掉落评价；满足评价不代表必掉，活动等条件仍需满足。经验道具隐藏，{mergeCurrencies ? "非零银币、密码子奖励合并于下方，数量按所选评价计算。" : hasTotalIncome ? "常规结算资源见上方收益。" : "为零的固定收益已隐藏。"}</p>
+        {node.airDrops
+          ? <p className="stage-note">达到所列评价即可获得固定掉落。{allDrops.some((item) => item.quantity?.candidates) && "舞装有概率掉落，每场最多获得其中一件。"}</p>
+          : node.assaultDrops
+          ? <p className="stage-note">{map.assaultBonus
+            ? "合计按触发追加奖励计算。所列评价适用于基础掉落，追加奖励以实际结算为准。"
+            : "达到所列评价即可获得固定掉落。"}随机掉落可能受其他条件限制，斜线分隔的数量为不同结果。</p>
+          : <p className="stage-note">保留所有可能掉落，并标注可掉落评价；满足评价不代表必掉，活动等条件仍需满足。经验道具隐藏，{mergeCurrencies ? "非零银币、密码子奖励合并于下方，数量按所选评价计算。" : hasTotalIncome ? "常规结算资源见上方收益。" : "为零的固定收益已隐藏。"}</p>}
         {mergeCurrencies && <IncomeCaveat result={nodeIncome[node.id]} />}
-        {drops.length ? <div className="stage-drops">{drops.map((drop) => {
+        {drops.length ? dropGroups(drops, node).map((group) => <div className="stage-loot-group" data-loot={group.key} key={group.key}>
+          {group.label && <h5 className="stage-loot-label">{group.label}</h5>}
+          <div className="stage-drops">{group.items.map((drop) => {
           const ranges = drop.ranges;
           const eligible = scoreAllows(ranges, settings.score);
-          return <article key={drop.id} data-reward={drop.id} data-kind={drop.kind} title={`${drop.name}${drop.slotName ? `（${drop.slotName}）` : ""}`}><RewardIcon reward={drop} /><div><strong>{drop.name}{drop.amount !== undefined && <b className="stage-drop-amount"> ×{drop.amount.toLocaleString()}</b>}</strong><small>{drop.kind}{drop.slotName && <span className="stage-drop-slot">{drop.slotIcon && <img src={drop.slotIcon} alt="" />}{drop.slotName}</span>}</small><span className="stage-drop-grades" data-eligible={eligible}>评价 {dropGradeLabels(ranges, catalog.income).join(" / ")}</span>{!eligible && <span className="stage-drop-unavailable">当前评价不可掉落</span>}</div></article>;
-        })}</div> : <p className="stage-empty">{dropQuery ? "没有匹配的掉落物品" : node.hasRewardConfig ? "该节点没有符合展示条件的掉落（已隐藏经验道具与常规结算资源）。" : "客户端未配置该节点的物品掉落。"}</p>}
+          return <article key={drop.id} data-reward={drop.id} data-kind={drop.kind} title={`${drop.name}${drop.slotName ? `（${drop.slotName}）` : ""}`}>
+            <RewardIcon reward={drop} />
+            <div>
+              <strong>{drop.name}{drop.quantity && <b className="stage-drop-amount">{dropAmount(drop.quantity)}</b>}</strong>
+              <small>{drop.breakdown ?? drop.kind}{drop.slotName && <span className="stage-drop-slot">{drop.slotIcon && <img src={drop.slotIcon} alt="" />}{drop.slotName}</span>}</small>
+              <span className="stage-drop-grades" data-eligible={eligible}>{drop.breakdown && "基础"}评价 {dropGradeLabels(ranges, catalog.income).join(" / ")}</span>
+              {!eligible && <span className="stage-drop-unavailable">当前评价不可掉落</span>}
+            </div>
+          </article>;
+        })}</div></div>) : <p className="stage-empty">{dropQuery ? "没有匹配的掉落物品" : node.hasRewardConfig ? "该节点没有符合展示条件的掉落（已隐藏经验道具与常规结算资源）。" : "客户端未配置该节点的物品掉落。"}</p>}
       </section>
       <p className="stage-source-note">节点 #{node.id} · 地形 #{terrain.id} · 本地客户端静态配置，活动开放状态以游戏内为准。</p>
     </div>

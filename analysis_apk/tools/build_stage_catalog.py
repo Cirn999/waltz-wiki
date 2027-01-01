@@ -20,13 +20,59 @@ from inspect_magic_ordnance import parse_skill_info
 from stage_assets import StageAssets, ROOT
 from build_equipment_catalog import SLOT_ICON_CODES
 from stage_requirements import attach_requirements
-from stage_income import attach_income
+from stage_income import FULL_WEIGHT, attach_income
 from item_collections import collection_chest_numbers
 from decode_configs import parse_produce_rules, parse_consume_groups
 from stage_map_details import attach_map_details
 from stage_terrain_effects import build_terrain_effects
 
 PUBLIC = ROOT/'steel-maiden-browser/public'
+
+
+def stage_drop_amounts(level, node, awards, pools, groups):
+    """Quantities per node, separate from formation bonuses and currency income."""
+    result = {}
+    branches = [(0, 100, level['award_table_ids'])] + [
+        (a['assessment_type'], a['assessment_value'], a['award_table_ids'])
+        for a in level['assessment_awards']]
+    for lo, hi, tables in branches:
+        for tid in tables:
+            for entry in awards[tid]['items']:
+                if not entry['raw_selector']:
+                    continue
+                pool = pools[entry['award_pool_id']]
+                picks = [p for chunk in pool['groups'] for p in chunk['items'] if p['enabled_flag']]
+                fixed = (entry['raw_selector'] == FULL_WEIGHT and pool['pool_flag'] == 1
+                         and len(picks) == 1 and picks[0]['enabled_flag'] == FULL_WEIGHT
+                         and not picks[0]['demand_group_ids'])
+                # Sum within each outcome first. Alternative picks never stack.
+                candidates = {}
+                for pick in picks:
+                    amounts = Counter()
+                    for item in groups[pick['award_group_id']]['items']:
+                        if item['item_type'] != 1:
+                            continue
+                        key = f"fund:{item['values'][0]}"
+                        if key in node['drops'] and item['amount_or_weight']:
+                            assert item['amount_or_weight'] < 2**31, (tid, key, item)
+                            amounts[key] += item['amount_or_weight']
+                    for key, amount in amounts.items():
+                        candidates.setdefault(key, set()).add(amount)
+                for key, amounts in candidates.items():
+                    # Air stages can award the same resource from two guaranteed
+                    # tables (30 + 150). Never merge across grades or random pools.
+                    assert node['dropScores'][key] == [[lo, hi]], (tid, key)
+                    if fixed:
+                        total = result.setdefault(key, {'amount': 0})
+                        assert 'amount' in total and len(amounts) == 1, (tid, key)
+                        total['amount'] += next(iter(amounts))
+                    else:
+                        assert key not in result, (tid, key)
+                        result[key] = {'candidates': sorted(amounts)}
+    assert result.keys() == set(node['drops']), ('Unresolved drop quantities', node['id'])
+    return result
+
+
 CATEGORIES = [
     # ChapterUI uses the gold titles; gkh-01/03 are legacy grey/disabled variants.
     ('campaign', '战役', '主线故事与战役', 'zj-116', 'zj-011'),
@@ -151,7 +197,7 @@ def build(check=False):
         awards, pools, groups)
     rewards={}; unresolved=Counter(); ignored=Counter()
     converted_capsules={}
-    def reward(item):
+    def reward(item, air_resources=False):
         kind=item['item_type']; rid=item['values'][0]
         # Native generateAwardItem*: 0=Craft/account progression, 1=Fund/inventory,
         # 2=Capsule, 3=Quest, 4=Cooldown. Equal numeric IDs are NOT interchangeable.
@@ -170,17 +216,19 @@ def build(check=False):
             key=reward({'item_type':1,'values':[outfit]}); converted_capsules[rid]=key
             return key
         key=f'fund:{rid}'
-        if key in rewards: return key
         f=funds[rid]
         # r_GetFundType reads the uint32 after the tag vector (native offset 0x28),
         # NOT the earlier serialized byte called fund_type by the legacy decoder.
-        if f['raw_field_5']!=5:
+        # Air raids also pay Fund 19 (虹氨酸), a resource omitted by the item preview.
+        if f['raw_field_5']!=5 and not (air_resources and rid==19):
             ignored['nonPreviewFund']+=1; return None
+        if key in rewards: return key
         name=text(f['name_string_id']); image=''
         for resource in sorted(f['resources'],key=lambda x:x['resource_type']):
             image=assets.export(resource['resource'])
             if image: break
         label='舞装' if 84 in f['tags'] else '装备' if 83 in f['tags'] or 90 in f['tags'] else '物品'
+        if air_resources and rid==19: label='固定资源奖励'
         slot=next((slots[tag] for tag in f['tags'] if tag in slots),None) if label=='装备' else None
         assert label!='装备' or slot, f'Missing equipment slot for {rid}'
         if not name:
@@ -195,7 +243,7 @@ def build(check=False):
             rewards[key]['outfit']=outfit_icon(f,base_code)
         return key
     @lru_cache(maxsize=None)
-    def table_rewards(tid):
+    def table_rewards(tid, air_resources):
         found=set()
         for t in awards[tid]['items']:
             if not t['raw_selector']: continue
@@ -205,7 +253,7 @@ def build(check=False):
                     if not pick['enabled_flag']: continue
                     for item in groups[pick['award_group_id']]['items']:
                         if not item['amount_or_weight']: continue
-                        key=reward(item)
+                        key=reward(item, air_resources)
                         if key: found.add(key)
         return tuple(sorted(found))
     nodes={}
@@ -216,13 +264,18 @@ def build(check=False):
             if merged and lo <= merged[-1][1]+1: merged[-1][1]=max(merged[-1][1],hi)
             else: merged.append([lo,hi])
         return merged
+    air_levels = {lid for chapter in chapters.values()
+                  if re.fullmatch(r'VOL_AIRCRAFT_\d+', chapter['mode_code'])
+                  and 1 <= int(chapter['mode_code'].split('_')[-1]) <= 30
+                  for lid in chapter['level_ids']}
     for lid,l in levels.items():
+        air_resources = lid in air_levels
         tids=l['award_table_ids']+[tid for a in l['assessment_awards'] for tid in a['award_table_ids']]
-        loot=sorted({r for tid in tids for r in table_rewards(tid)},key=lambda k:({'装备':0,'舞装':1}.get(rewards[k]['kind'],2),int(k.split(':')[1])))
+        loot=sorted({r for tid in tids for r in table_rewards(tid, air_resources)},key=lambda k:({'装备':0,'舞装':1,'固定资源奖励':3}.get(rewards[k]['kind'],2),int(k.split(':')[1])))
         scores={key:[] for key in loot}
         for low,high,branch in [(0,100,l['award_table_ids'])]+[(a['assessment_type'],a['assessment_value'],a['award_table_ids']) for a in l['assessment_awards']]:
             for tid in branch:
-                for key in table_rewards(tid): scores[key].append((low,high))
+                for key in table_rewards(tid, air_resources): scores[key].append((low,high))
         placements=deploys[l['deploy_template_id']]['units']
         nodes[lid]={'id':lid,'name':text(l['name_string_id']) or '战斗节点','fieldId':l['field_type'],
             'enemies':[{'id':u['unit_template_id'],'position':u['formation_position']} for u in placements],
@@ -252,6 +305,14 @@ def build(check=False):
     requirements_audit=attach_requirements(table,assets,text,maps,levels,styles,funds,awards,pools,groups)
     income=attach_income(table,assets,text,maps,levels,nodes,funds,awards,pools,groups)
     attach_map_details(table,assets,text,maps,levels,nodes,funds,awards,pools,groups,capsules,styles)
+    for stage in maps:
+        if stage['simulation'] or stage['category'] not in ('assault', 'air'):
+            continue
+        lid, = stage['nodes']
+        if stage['category'] == 'air' and lid not in air_levels:
+            continue
+        key = 'airDrops' if stage['category'] == 'air' else 'assaultDrops'
+        nodes[lid][key] = stage_drop_amounts(levels[lid], nodes[lid], awards, pools, groups)
     # BattleUI resolves evaluation letters through ArrangedStyle tag 51.
     letters={}; assessment=[]
     for style in styles.values():
