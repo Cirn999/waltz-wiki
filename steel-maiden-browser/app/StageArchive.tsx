@@ -49,8 +49,19 @@ function EntryCosts({ map, compact = false }: { map: StageMap; compact?: boolean
   return <span className={`stage-entry-costs${compact ? " is-overlay" : ""}`} aria-label="进图消耗">{!compact && <small>进图消耗</small>}{map.entryCosts.length ? map.entryCosts.map((cost) => <span key={cost.fundId} title={`${cost.name} × ${cost.amount.toLocaleString()}`}><img loading="lazy" src={cost.image} alt={compact ? cost.name : ""} /><span>{!compact && `${cost.name} `}<b>{compact ? "" : "×"}{cost.amount.toLocaleString()}</b></span></span>) : <span className="stage-no-cost">无额外物资消耗</span>}</span>;
 }
 
-type DisplayDrop = Reward & { ranges: ScoreRange[]; quantity?: DropQuantity; breakdown?: string };
+type DisplayDrop = Reward & { ranges: ScoreRange[]; quantity?: DropQuantity; breakdown?: string; extra?: boolean };
+function messengerDrops(node: StageNode, catalog: StageCatalog): DisplayDrop[] {
+  const quantities = node.messengerDrops;
+  if (!quantities) return [];
+  return (["base", "extra"] as const).flatMap((part) =>
+    Object.entries(quantities[part]).map(([id, quantity]): DisplayDrop => ({
+      ...(catalog.rewards[id] ?? catalog.messengerResources[id]),
+      quantity, extra: part === "extra", ranges: [[part === "extra" ? 92 : 51, 100]],
+    })));
+}
+
 function displayDrops(nodes: StageNode[], catalog: StageCatalog, settings: IncomeSettings, mergeCurrencies: boolean, bonus?: StageMap["assaultBonus"]): DisplayDrop[] {
+  if (nodes.length === 1 && nodes[0].messengerDrops) return messengerDrops(nodes[0], catalog);
   const ids = [...new Set(nodes.flatMap((node) => node.drops))];
   const amounts = nodes.length === 1 ? nodes[0].assaultDrops ?? nodes[0].airDrops : undefined;
   const items: DisplayDrop[] = ids.map((id) => ({ ...catalog.rewards[id], quantity: amounts?.[id], ranges: mergeScoreRanges(nodes.flatMap((node) => node.dropScores[id] ?? [])) }));
@@ -69,6 +80,12 @@ function displayDrops(nodes: StageNode[], catalog: StageCatalog, settings: Incom
 }
 
 function dropGroups(items: DisplayDrop[], node?: StageNode) {
+  if (node?.messengerDrops) return [
+    { key: "fixed", label: "固定掉落", items: items.filter((d) => !d.extra && d.quantity?.amount !== undefined) },
+    { key: "random", label: "随机掉落", items: items.filter((d) => !d.extra && d.quantity?.candidates) },
+    { key: "extra", label: "S 评价额外奖励 · 固定", items: items.filter((d) => d.extra && d.quantity?.amount !== undefined) },
+    { key: "extra-random", label: "S 评价额外奖励 · 随机", items: items.filter((d) => d.extra && d.quantity?.candidates) },
+  ].filter((group) => group.items.length);
   if (!node?.assaultDrops && !node?.airDrops) return [{ key: "all", label: "", items }];
   return [
     { key: "fixed", label: items.some((d) => d.breakdown) ? "掉落合计（含追加）" : "固定掉落", items: items.filter((d) => d.quantity?.amount !== undefined) },
@@ -81,7 +98,47 @@ function dropAmount(quantity?: DropQuantity) {
   return " ×" + (quantity.candidates ?? [quantity.amount]).map((n) => n.toLocaleString("zh-CN")).join(" / ");
 }
 
+function MessengerPreview({ map, catalog, score }: { map: StageMap; catalog: StageCatalog; score: number }) {
+  // Keep long outfit and equipment lists in the node panel. Combine identical
+  // rewards on the card, but always show which battles receive the S bonus.
+  const rows = new Map<string, { battles: number[]; extra: boolean; items: DisplayDrop[] }>();
+  map.nodes.forEach((id, index) => {
+    const node = catalog.nodes[id];
+    const items = messengerDrops(node, catalog);
+    for (const part of ["base", "extra"] as const) {
+      const extra = part === "extra";
+      const drops = items.filter((item) => item.extra === extra);
+      if (!drops.length) continue;
+      const key = part + JSON.stringify(node.messengerDrops?.[part]);
+      const row = rows.get(key) ?? { battles: [], extra, items: drops };
+      row.battles.push(index + 1);
+      rows.set(key, row);
+    }
+  });
+  return <span className="stage-map-drops messenger-preview">
+    {Array.from(rows, ([key, row]) => {
+      const fixed = row.items.filter((item) => item.quantity?.amount !== undefined);
+      const choices = row.items.filter((item) => item.quantity?.candidates);
+      const where = row.battles.length === map.nodes.length ? "每战" : `第 ${row.battles.join("、")} 战`;
+      return <span key={key} className="stage-loot-group" data-loot={row.extra ? "extra" : "fixed"}>
+        <b className="stage-loot-label">{where}{row.extra ? " · S 额外奖励" : " · 固定掉落"}{row.extra && row.battles.length > 1 && "（每战）"}</b>
+        <span className="stage-map-drop-grid">
+          {fixed.map((item) => <span key={item.id} data-reward={item.id} data-eligible={scoreAllows(item.ranges, score)}>
+            <RewardIcon reward={item} /><span>{item.name}<b className="stage-drop-amount">{dropAmount(item.quantity)}</b></span>
+          </span>)}
+        </span>
+        {choices.length > 0 && <span className="messenger-pool" data-eligible={scoreAllows(choices[0].ranges, score)}>
+          {choices.every((item) => item.outfit) ? `随机舞装${dropAmount(choices[0].quantity)}（${choices.length} 种候选）` :
+            row.extra ? `随机元件（${choices.length} 种候选）` : `另有 ${choices.length} 种随机掉落，详见本节点`}
+        </span>}
+      </span>;
+    })}
+  </span>;
+}
+
 function MapDropPreview({ map, catalog, settings }: { map: StageMap; catalog: StageCatalog; settings: IncomeSettings }) {
+  if (map.category === "messenger" && catalog.nodes[map.nodes[0]].messengerDrops)
+    return <MessengerPreview map={map} catalog={catalog} score={settings.score} />;
   if (!currenciesInLoot(map)) return null;
   const nodes = map.nodes.map((id) => catalog.nodes[id]);
   const drops = displayDrops(nodes, catalog, settings, true, map.assaultBonus);
@@ -255,8 +312,13 @@ function MapDetail({ map, catalog, maidens, onOpenMaiden, detailOpen, renderFilt
         renderFilters={renderFilters} filterOpen={filterOpen} setFilterOpen={setFilterOpen}
         expanded={showVehicles} onExpand={revealVehicles} onCollapse={() => setShowVehicles(false)} onOpen={onOpenMaiden} />
       <section className="stage-panel stage-drop-panel" aria-label="掉落列表">
-        <div className="stage-panel-title"><h4>可能掉落 <small>{allDrops.length} 种</small></h4>{allDrops.length > 12 && <input aria-label="筛选掉落物品" value={dropQuery} onChange={(e) => setDropQuery(e.target.value)} placeholder="查找物品 / 舞装 / 部位" />}</div>
-        {node.airDrops
+        <div className="stage-panel-title"><h4>{node.messengerDrops ? `第 ${index + 1} 战掉落` : "可能掉落"} <small>{new Set(allDrops.map((d) => d.id)).size} 种</small></h4>{allDrops.length > 12 && <input aria-label="筛选掉落物品" value={dropQuery} onChange={(e) => setDropQuery(e.target.value)} placeholder="查找物品 / 舞装 / 部位" />}</div>
+        {node.messengerDrops && <nav className="messenger-node-switch" aria-label="切换掉落节点">
+          {map.nodes.map((id, i) => <button type="button" key={id} aria-pressed={index === i} onClick={() => selectNode(i)}>第 {i + 1} 战</button>)}
+        </nav>}
+        {node.messengerDrops
+          ? <p className="stage-note">上方收益已按所选评价计入银币和密码子。{allDrops.some((item) => item.quantity?.candidates) && "随机项显示单次抽取的候选数量，斜线表示不同结果。"}{allDrops.some((item) => item.extra) && "取得 S 评价时，另结算下方的额外奖励。"}</p>
+          : node.airDrops
           ? <p className="stage-note">达到所列评价即可获得固定掉落。{allDrops.some((item) => item.quantity?.candidates) && "舞装有概率掉落，每场最多获得其中一件。"}</p>
           : node.assaultDrops
           ? <p className="stage-note">{map.assaultBonus

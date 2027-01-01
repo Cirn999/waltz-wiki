@@ -29,9 +29,9 @@ from stage_terrain_effects import build_terrain_effects
 PUBLIC = ROOT/'steel-maiden-browser/public'
 
 
-def stage_drop_amounts(level, node, awards, pools, groups):
-    """Quantities per node, separate from formation bonuses and currency income."""
-    result = {}
+def stage_drop_amounts(level, node, awards, pools, groups, messenger_resource=None):
+    """Keep per-pick candidates separate from fixed sums and additive S tables."""
+    by_score = {51: {}, 92: {}}
     branches = [(0, 100, level['award_table_ids'])] + [
         (a['assessment_type'], a['assessment_value'], a['award_table_ids'])
         for a in level['assessment_awards']]
@@ -50,27 +50,35 @@ def stage_drop_amounts(level, node, awards, pools, groups):
                 for pick in picks:
                     amounts = Counter()
                     for item in groups[pick['award_group_id']]['items']:
-                        if item['item_type'] != 1:
-                            continue
-                        key = f"fund:{item['values'][0]}"
-                        if key in node['drops'] and item['amount_or_weight']:
+                        kind, rid = item['item_type'], item['values'][0]
+                        key = f'fund:{rid}' if kind == 1 else None
+                        if key not in node['drops']:
+                            key = messenger_resource(kind, rid) if messenger_resource else None
+                        if key and item['amount_or_weight']:
                             assert item['amount_or_weight'] < 2**31, (tid, key, item)
                             amounts[key] += item['amount_or_weight']
                     for key, amount in amounts.items():
                         candidates.setdefault(key, set()).add(amount)
                 for key, amounts in candidates.items():
                     # Air stages can award the same resource from two guaranteed
-                    # tables (30 + 150). Never merge across grades or random pools.
-                    assert node['dropScores'][key] == [[lo, hi]], (tid, key)
+                    # tables (30 + 150). Merge random quantities only as alternatives.
+                    assert hi == 100 and lo in by_score, (tid, key, lo, hi)
+                    result = by_score[lo]
                     if fixed:
                         total = result.setdefault(key, {'amount': 0})
                         assert 'amount' in total and len(amounts) == 1, (tid, key)
                         total['amount'] += next(iter(amounts))
                     else:
-                        assert key not in result, (tid, key)
-                        result[key] = {'candidates': sorted(amounts)}
-    assert result.keys() == set(node['drops']), ('Unresolved drop quantities', node['id'])
-    return result
+                        choice = result.setdefault(key, {'candidates': []})
+                        assert 'candidates' in choice, (tid, key)
+                        choice['candidates'] = sorted(amounts.union(choice['candidates']))
+    for key in node['drops']:
+        minimum = min((lo for lo, rows in by_score.items() if key in rows), default=None)
+        assert node['dropScores'][key] == [[minimum, 100]], (node['id'], key)
+    if messenger_resource:
+        return {'base': by_score[51], 'extra': by_score[92]}
+    assert not by_score[92] and by_score[51].keys() == set(node['drops']), node['id']
+    return by_score[51]
 
 
 CATEGORIES = [
@@ -305,7 +313,33 @@ def build(check=False):
     requirements_audit=attach_requirements(table,assets,text,maps,levels,styles,funds,awards,pools,groups)
     income=attach_income(table,assets,text,maps,levels,nodes,funds,awards,pools,groups)
     attach_map_details(table,assets,text,maps,levels,nodes,funds,awards,pools,groups,capsules,styles)
+    # The normal inventory preview excludes settlement currencies and XP items.
+    # Resolve these separately for Messenger, without changing other maps or income.
+    messenger_resources = {}
+    @lru_cache(maxsize=None)
+    def messenger_resource(kind, rid):
+        if kind == 1 and rid in (1, 2):
+            currency = income['resources'][rid]
+            key = 'income:' + currency['key']
+            name, image, label = currency['name'], currency['image'], '固定资源奖励'
+        elif kind == 2 and capsules[rid]['field_2'] == 3:
+            ap = appearances[first_phases[rid]['appearance_id']]
+            key = f'feed:{rid}'
+            name, image, label = text(ap['name_string_id']), head(ap), '经验道具'
+        else:
+            assert kind not in (1, 2), ('Unexpected Messenger item', kind, rid)
+            return None
+        assert name and image, (key, name, image)
+        messenger_resources[key] = {'id': key, 'name': name, 'image': image, 'kind': label,
+                                    'slotName': '', 'slotIcon': ''}
+        return key
+
     for stage in maps:
+        if stage['category'] == 'messenger' and not stage['simulation']:
+            for lid in stage['nodes']:
+                nodes[lid]['messengerDrops'] = stage_drop_amounts(
+                    levels[lid], nodes[lid], awards, pools, groups, messenger_resource)
+            continue
         if stage['simulation'] or stage['category'] not in ('assault', 'air'):
             continue
         lid, = stage['nodes']
@@ -336,6 +370,7 @@ def build(check=False):
             'sourceHashes':sources,'missingAssets':sorted(assets.missing),'unresolvedRewards':dict(unresolved),
             'ignoredNonInventoryTypes':dict(ignored),'requirements':requirements_audit}}
     assert not unresolved, f'Unresolved inventory drops: {dict(unresolved)}'
+    result['messengerResources'] = messenger_resources
     result['meta']['capsuleOutfits']=converted_capsules
     assets.close()
     return result

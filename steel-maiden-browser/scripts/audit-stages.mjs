@@ -16,6 +16,42 @@ assert.equal(Object.keys(data.nodes).length, 1296);
 assert.deepEqual(data.meta.unresolvedRewards, {});
 assert.deepEqual(data.meta.missingAssets, []);
 const raids = data.maps.filter((m) => m.category === "assault" && !m.simulation);
+const messenger = data.maps.filter((m) => m.category === "messenger");
+assert.equal(messenger.length, 36);
+assert.equal(Object.values(data.nodes).filter((n) => n.messengerDrops).length, 162);
+for (const map of messenger) {
+  for (const [index, id] of map.nodes.entries()) {
+    const node = data.nodes[id];
+    const { base, extra } = node.messengerDrops;
+    const keys = new Set([...Object.keys(base), ...Object.keys(extra)]);
+    assert.deepEqual([...keys].filter((k) => k.startsWith("fund:")).sort(), [...node.drops].sort());
+    for (const section of [base, extra]) for (const [key, value] of Object.entries(section)) {
+      assert.ok(data.rewards[key] ?? data.messengerResources[key]);
+      assert.ok((value.candidates ?? [value.amount]).every((n) => Number.isInteger(n) && n > 0));
+    }
+    for (const score of [51, 70, 92, 100]) {
+      const result = calculateNodeIncome(node.income, data.income, { score, progress: 0 });
+      for (const [key, i] of [["income:silver", 1], ["income:codons", 2]]) {
+        assert.equal(result.amount[i], (base[key]?.amount ?? 0) + (score >= 92 ? extra[key]?.amount ?? 0 : 0), `${id} score ${score}`);
+      }
+    }
+    if (map.nodes.length === 7) {
+      assert.equal(!!extra["income:silver"], [2, 4, 6].includes(index));
+      assert.equal(Object.keys(base).filter((k) => k.startsWith("feed:") && base[k].amount === 1).length, 1);
+    } else if (index === 0) {
+      assert.equal(Object.keys(extra).length, 24);
+      for (const [key, value] of Object.entries(extra)) {
+        assert.equal(data.rewards[key].kind, "舞装");
+        assert.deepEqual(value.candidates, [1]);
+      }
+    } else {
+      for (const fid of [3301, 3302, 3303]) {
+        assert.ok(extra[`fund:${fid}`].candidates.length);
+        assert.deepEqual(base[`fund:${fid}`], extra[`fund:${fid}`]);
+      }
+    }
+  }
+}
 assert.equal(Object.values(data.nodes).filter((n) => n.assaultDrops).length, 40);
 assert.equal(data.maps.filter((m) => m.assaultBonus).length, 20);
 for (const map of raids) {
@@ -570,6 +606,29 @@ try {
   await page.getByRole("button", { name: "返回关卡分类", exact: false }).click();
   await page.getByRole("button", { name: "浏览信使计划", exact: true }).click();
   assert.deepEqual(await volumeButtons.allTextContents(), volumeLabels(data.maps.filter(m => m.category === "messenger")));
+  assert.equal(await page.locator(".messenger-preview").count(), 36);
+  await page.getByRole("button", { name: "查看地图 气候突变", exact: true }).click();
+  const loot = page.locator(".stage-drop-panel");
+  const scoreSelect = page.locator(".stage-dialog").getByLabel("收益结算评价");
+  const originalScore = await scoreSelect.inputValue();
+  assert.equal(await loot.locator('[data-loot="extra"]').count(), 0);
+  await loot.getByRole("button", { name: "第 3 战" }).click();
+  assert.equal(await page.locator(".stage-node-nav button").nth(2).getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await loot.locator('[data-loot="fixed"] strong').allTextContents(), ["银币 ×4,320", "S式烈酒（中） ×1"]);
+  assert.equal(await loot.locator('[data-loot="extra"] strong').textContent(), "银币 ×11,800");
+  for (const score of ["70", "92"]) {
+    await scoreSelect.selectOption(score);
+    assert.equal(await loot.locator('[data-loot="extra"] .stage-drop-grades').getAttribute("data-eligible"), String(score === "92"));
+    assert.match(await page.locator(".stage-node-income").innerText(), score === "92" ? /16,120/ : /4,320/);
+  }
+  await scoreSelect.selectOption(originalScore);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "查看地图 古老的卫兵", exact: true }).click();
+  assert.equal(await loot.locator('[data-loot="extra-random"] article').count(), 24);
+  await page.locator(".stage-node-nav button").nth(1).click();
+  await loot.getByLabel("筛选掉落物品").fill("羽晶元件");
+  assert.deepEqual(await loot.locator("strong").allTextContents(), ["羽晶元件 ×1 / 2", "羽晶元件 ×1 / 2"]);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "返回关卡分类", exact: false }).click();
   const mobileWidth = await page.locator(".stage-archive").evaluate((el) => ({ width: el.clientWidth, scroll: el.scrollWidth }));
   assert.ok(mobileWidth.scroll <= mobileWidth.width + 1);
