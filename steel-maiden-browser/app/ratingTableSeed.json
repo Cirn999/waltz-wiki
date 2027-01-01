@@ -1,9 +1,9 @@
 {
   "url": "https://wiki.biligame.com/metalwaltz/钢舞姬评分表",
-  "sourceUpdatedAt": "2026-12-02",
-  "capturedAt": "2026-12-06",
-  "editor": "闲鱼绯红",
-  "revision": 8827,
+  "sourceUpdatedAt": "2026-12-30",
+  "capturedAt": "2027-01-01",
+  "editor": "",
+  "revision": 8858,
   "notice": "★星级仅代表推荐等级，不作为绝对强度评判标准",
   "tables": [
     {
@@ -34,6 +34,10 @@
               {
                 "id": 9829,
                 "sourceName": "292工程"
+              },
+              {
+                "id": 9812,
+                "sourceName": "鼠式II型"
               }
             ],
             [
@@ -177,6 +181,10 @@
               {
                 "id": 9923,
                 "sourceName": "AMX-10 ALLARM"
+              },
+              {
+                "id": 9813,
+                "sourceName": "M47 ARLT"
               }
             ],
             [
@@ -586,6 +594,10 @@
               {
                 "id": 9829,
                 "sourceName": "292工程"
+              },
+              {
+                "id": 9812,
+                "sourceName": "鼠式II型"
               }
             ],
             [
@@ -661,6 +673,10 @@
               {
                 "id": 9828,
                 "sourceName": "ISU-122-2"
+              },
+              {
+                "id": 9813,
+                "sourceName": "M47 ARLT"
               }
             ],
             [

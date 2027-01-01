@@ -53,7 +53,7 @@ await page.locator(".research-graph-archive, .research-chain-mode .chain-archive
 await page.getByRole("heading", { name: "研发路线", exact: true }).waitFor();
 await openSection("钢舞姬", "评分表");
 await page.locator(".rating-archive").waitFor();
-assert.equal(await page.locator(".rating-member").count(), 116);
+assert.equal(await page.locator(".rating-member").count(), 118);
 await page.getByRole("button", { name: "查看 718工程 详情", exact: true }).click();
 await page.getByRole("heading", { name: "钢舞姬详细信息", exact: true }).waitFor();
 await page.getByRole("button", { name: "关闭", exact: true }).click();

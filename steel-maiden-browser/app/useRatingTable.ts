@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchLatestRatingWire, parseRatingWire, ratingCacheKey, ratingTableSeed, validateRatingSnapshot, type RatingMaiden, type RatingSnapshot } from "./ratingTableData";
+import { fetchLatestRatingWire, finishRating, parseRatingWire, prepareRating, ratingCacheKey, ratingTableSeed, validateRatingSnapshot, type RatingDraft, type RatingMaiden, type RatingSnapshot, type RatingWire } from "./ratingTableData";
 
 export function isLocalRatingHost(hostname: string) {
   return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(hostname);
@@ -12,6 +12,8 @@ export default function useRatingTable(maidens: readonly RatingMaiden[]) {
   const [syncing, setSyncing] = useState(false);
   const [notice, setNotice] = useState("");
   const [local, setLocal] = useState(false);
+  const [draft, setDraft] = useState<RatingDraft | null>(null);
+  const pending = useRef<{ key: string; base?: string } | null>(null);
   const active = useRef<AbortController | null>(null);
   const current = useRef(snapshot);
   const replace = useCallback((next: RatingSnapshot) => {
@@ -41,41 +43,77 @@ export default function useRatingTable(maidens: readonly RatingMaiden[]) {
         if (response.status === 404) return;
         if (!response.ok) throw new Error("暂时无法读取服务器评分，正在显示内置版本。");
         const next = parseRatingWire(await response.json(), maidens);
-        if (mounted && next.revision >= current.current.revision) replace(next);
+        if (mounted && !controller.signal.aborted && next.revision >= current.current.revision) replace(next);
       } catch (error) {
         if (mounted && !controller.signal.aborted) setNotice(error instanceof Error ? error.message : "暂时无法读取服务器评分。");
       }
     };
     void load();
-    return () => { mounted = false; controller.abort(); active.current?.abort(); };
+    return () => { mounted = false; controller.abort(); active.current?.abort(); pending.current = null; };
   }, [maidens, replace]);
 
-  const sync = useCallback(async (key: string) => {
+  function cancelDraft() {
+    pending.current = null;
+    setDraft(null);
+    setNotice("已取消匹配，当前评分保留。");
+  }
+  function choose(name: string, id: number) {
+    setDraft(d => d && { ...d, choices: new Map(d.choices).set(name, id) });
+    setNotice("");
+  }
+  async function sync(key: string, review = false) {
     if (active.current) return;
     const controller = new AbortController();
     active.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 60_000);
     setSyncing(true);
-    setNotice("正在读取原站最新评分…");
+    setNotice(draft ? "正在校验角色…" : "正在读取原站最新评分…");
     try {
       const isLocal = isLocalRatingHost(window.location.hostname);
-      const requestServer = async (action: "prepare" | "commit", revision?: number) => {
+      const requestServer = async (body: object) => {
         const response = await fetch(new URL("./rating-sync.php", document.baseURI), {
           method: "POST", credentials: "omit", cache: "no-store", signal: controller.signal,
-          headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, key, revision }),
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
         });
         if (response.status === 404) throw new Error("尚未安装宝塔同步接口，请按部署说明放置 rating-sync.php 并启用 PHP。");
-        const result = await response.json().catch(() => null) as { ok?: unknown; message?: unknown; wire?: unknown } | null;
+        const result = await response.json().catch(() => null) as { ok?: unknown; message?: unknown; wire: RatingWire; base?: string } | null;
         if (!response.ok || !result?.ok) throw new Error(typeof result?.message === "string" ? result.message : `服务器同步失败（${response.status}）。`);
-        return result.wire;
+        return result;
       };
-      const wire = isLocal ? await fetchLatestRatingWire(controller.signal) : await requestServer("prepare");
-      let next = parseRatingWire(wire, maidens);
-      if (next.revision < current.current.revision) throw new Error("原站返回了较旧版本，已保留当前评分。");
+      let candidate = draft;
+      if (!candidate) {
+        const response = isLocal
+          ? { wire: { ...await fetchLatestRatingWire(controller.signal), aliases: current.current.aliases }, base: undefined }
+          : await requestServer({ action: "prepare", key });
+        if (!isLocal && !response.base) throw new Error("请先更新服务器评分同步接口。");
+        candidate = prepareRating(response.wire, maidens);
+        if (candidate.result.revision < current.current.revision) throw new Error("原站返回了较旧版本。");
+        pending.current = { key, base: response.base };
+        if (candidate.choices.size && (review || Array.from(candidate.choices.values()).includes(0))) {
+          setDraft(candidate);
+          setNotice("请核对原站简称。确认保存前，当前评分保持不变。");
+          return;
+        }
+      }
+      let next: RatingSnapshot;
+      try {
+        next = finishRating(candidate, maidens);
+      } catch (error) {
+        if (candidate.choices.size) setDraft(candidate);
+        else pending.current = null;
+        throw error;
+      }
+      const auth = pending.current;
+      pending.current = null;
+      setDraft(null);
+      if (!auth || next.revision < current.current.revision) throw new Error("请重新发起同步。");
       const unchanged = next.revision === current.current.revision;
       if (!isLocal) {
         setNotice("角色映射已通过，正在保存全站评分…");
-        next = parseRatingWire(await requestServer("commit", next.revision), maidens);
+        const placements = Object.fromEntries(next.tables.map(t => [t.mode, t.tiers.flatMap(tier => tier.groups.flat())]));
+        const aliases = Array.from(candidate.choices, ([name, id]) => ({name, id}));
+        const response = await requestServer({ action: "commit", ...auth, revision: next.revision, placements, aliases });
+        next = parseRatingWire(response.wire, maidens);
       }
       next.syncedAt = new Date().toISOString();
       let saved = true;
@@ -95,6 +133,6 @@ export default function useRatingTable(maidens: readonly RatingMaiden[]) {
       if (active.current === controller) active.current = null;
       setSyncing(false);
     }
-  }, [maidens, replace]);
-  return { snapshot, syncing, notice, local, sync };
+  }
+  return { snapshot, syncing, notice, local, sync, draft, choose, cancelDraft };
 }

@@ -30,8 +30,11 @@ for (const table of seed.tables) {
     }
   }
 }
-assert.deepEqual(seed.tables.map((table) => table.tiers.flatMap((tier) => tier.groups.flat()).length), [116, 82]);
-assert.equal(unique.size, 142);
+assert.deepEqual(seed.tables.map((table) => table.tiers.flatMap((tier) => tier.groups.flat()).length), [118, 84]);
+assert.equal(unique.size, 144);
+assert.equal(resolveRatingName("鼠式", archive.rows), 7491);
+assert.equal(resolveRatingName("鼠式II型", archive.rows), 9812);
+assert.equal(resolveRatingName("M47 ARLT", archive.rows), 9813);
 assert.equal(resolveRatingName("IS-7", archive.rows), 6761);
 assert.equal(archive.rows.find((row) => row.id === 6761).tank, "718工程");
 assert.equal(resolveRatingName("兰森", archive.rows), 7721);
@@ -52,4 +55,4 @@ for (const corrupt of corruptions) {
   corrupt(candidate);
   assert.equal(validateRatingSnapshot(candidate, archive.rows), false);
 }
-console.log("Rating data verified: 198 placements, 142 detail IDs, original role/order, game names, portrait coverage and invalid-sync rejection.");
+console.log("Rating data verified: 202 placements, 144 detail IDs, original role/order, game names, portrait coverage and invalid-sync rejection.");

@@ -10,9 +10,31 @@ import "./rating-table.css";
 const roles = ["前排", "输出", "眼车"];
 const stars: Record<string, number> = { SS: 7, S: 6, A: 5, B: 4, C: 3, D: 2, E: 1 };
 
+function AliasPicker({ name, selected, maidens, choose }: {
+  name: string; selected?: PortraitMaiden; maidens: PortraitMaiden[]; choose: (id: number) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const needle = normalize(search);
+  const results = needle ? maidens.filter(m => normalize(`${m.tank} ${m.person} ${m.id}`).includes(needle)) : [];
+  return <section className="rating-alias" aria-label={`匹配 ${name}`}>
+    <h4>原站名称「{name}」</h4>
+    {selected ? <div className="rating-choice"><TablePortraitImage maiden={selected} />
+      <span><b>{selected.tank}</b><small>{selected.person} · #{selected.id}</small></span>
+      <button type="button" className="rating-maintenance-close" onClick={() => { setSearch(""); choose(0); }}>重选</button>
+    </div> : <>
+      <input type="search" aria-label={`为 ${name} 搜索钢舞姬`} value={search} placeholder="输入车名、人名或编号" onChange={e => setSearch(e.target.value)} />
+      {needle && !results.length && <p>没有匹配的档案。请更换关键词，或取消同步后更新角色数据。</p>}
+      <div className="rating-options">{results.map(m => <button className="rating-choice" type="button" key={m.id} onClick={() => choose(m.id)}>
+        <TablePortraitImage maiden={m} /><span><b>{m.tank}</b><small>{m.person} · #{m.id}</small></span>
+      </button>)}</div>
+    </>}
+  </section>;
+}
+
 export default function RatingTable({ maidens, onOpenMaiden }: { maidens: PortraitMaiden[]; onOpenMaiden: (id: number) => void }) {
   const members = useMemo(() => new Map(maidens.map((maiden) => [maiden.id, maiden])), [maidens]);
-  const { snapshot, syncing, notice, local, sync } = useRatingTable(maidens);
+  const { snapshot, syncing, notice, local, sync, draft, choose, cancelDraft } = useRatingTable(maidens);
+  const [review, setReview] = useState(false);
   const tables = snapshot.tables;
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   const [maintenanceKey, setMaintenanceKey] = useState("");
@@ -51,7 +73,7 @@ export default function RatingTable({ maidens, onOpenMaiden }: { maidens: Portra
         </div>
       </section>)}
       {needle && resultCount === 0 && <div className="rating-no-results"><strong>没有找到“{query}”</strong><p>试试车名、人名或角色编号。</p><button type="button" onClick={() => setQuery("")}>清空搜索</button></div>}
-      {notice && <p className="rating-sync-notice" role="status">{notice}</p>}
+      {notice && !maintenanceOpen && <p className="rating-sync-notice" role="status">{notice}</p>}
       <footer className="rating-footer"><p>评分内容来源：<a href={ratingSourceUrl} target="_blank" rel="noopener noreferrer">钢铁华尔兹 BWIKI · 钢舞姬评分表 ↗</a><br />原表贡献者：裏切の二号酱、windows2014、闲鱼绯红</p><p>角色名称与方形头像采用当前游戏档案数据<br /><button type="button" className="rating-maintenance-entry" aria-label="评分表资料日期" onClick={() => {
         const now = Date.now();
         entryTaps.current = [...entryTaps.current.filter((time) => now - time < 4000), now];
@@ -59,12 +81,27 @@ export default function RatingTable({ maidens, onOpenMaiden }: { maidens: Portra
       }}>资料整理：{snapshot.capturedAt}</button></p></footer>
       {maintenanceOpen && <section className="rating-maintenance" aria-label="评分表维护">
         <h3>评分表维护</h3>
-        <p>{local ? "本地预览：同步结果保存在本机浏览器。宝塔版通过维护口令更新服务器公共评分。" : "校验角色映射后更新服务器公共评分，所有访客重新打开评分表时读取新版。"}</p>
-        <form onSubmit={(event) => { event.preventDefault(); const key = maintenanceKey; setMaintenanceKey(""); void sync(key); }}>
+        {notice && <p className="rating-sync-notice" role="status">{notice}</p>}
+        {window.location.hostname.endsWith(".github.io") ? <>
+          <p>GitHub Pages 提供随网站发布的评分。请在宝塔主站维护共享评分。</p>
+          <button type="button" onClick={() => setMaintenanceOpen(false)}>收起</button>
+        </> : <>
+        <p>{local ? "评分和别名保存在当前浏览器。" : "确认后，评分和别名将一起保存到服务器，所有访客重新打开评分表即可读取。"}</p>
+        {draft ? <>
+          {Array.from(draft.choices, ([name, id]) => <AliasPicker key={name} name={name} selected={members.get(id)} maidens={maidens} choose={id => choose(name, id)} />)}
+          <div className="rating-alias-actions">
+            <button type="button" disabled={syncing || Array.from(draft.choices.values()).includes(0)} onClick={() => void sync("")}>确认匹配并保存评分</button>
+            <button type="button" disabled={syncing} className="rating-maintenance-close" onClick={cancelDraft}>取消同步</button>
+          </div>
+        </> : <>
+        <label className="rating-review"><input type="checkbox" checked={review} disabled={syncing} onChange={e => setReview(e.target.checked)} />同步时复核已保存的手动匹配</label>
+        <form onSubmit={(event) => { event.preventDefault(); const key = maintenanceKey; setMaintenanceKey(""); void sync(key, review); }}>
           {!local && <input type="password" aria-label="评分表维护口令" placeholder="输入维护口令" autoComplete="off" required maxLength={256} disabled={syncing} value={maintenanceKey} onChange={(event) => setMaintenanceKey(event.target.value)} />}
           <button type="submit" disabled={syncing}>{syncing ? "正在同步…" : "同步最新评分"}</button>
           <button type="button" className="rating-maintenance-close" disabled={syncing} onClick={() => { setMaintenanceOpen(false); setMaintenanceKey(""); }}>收起</button>
         </form>
+        </>}
+        </>}
       </section>}
     </div>
   </div>;

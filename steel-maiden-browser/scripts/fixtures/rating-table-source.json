@@ -1,9 +1,9 @@
 {
   "url": "https://wiki.biligame.com/metalwaltz/钢舞姬评分表",
-  "sourceUpdatedAt": "2026-12-02",
-  "capturedAt": "2026-12-06",
-  "editor": "闲鱼绯红",
-  "revision": "8827",
+  "sourceUpdatedAt": "2026-12-30",
+  "capturedAt": "2027-01-01",
+  "editor": "",
+  "revision": "8858",
   "notice": "★星级仅代表推荐等级，不作为绝对强度评判标准",
   "tables": [
     {
@@ -33,7 +33,11 @@
               },
               {
                 "name": "292工程",
-                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:292%E5%B7%A5%E7%A8%8B%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:292工程正面照.png"
+              },
+              {
+                "name": "鼠式II型",
+                "href": "https://wiki.biligame.com/metalwaltz/文件:鼠式II型正面照.png"
               }
             ],
             [
@@ -51,7 +55,7 @@
               },
               {
                 "name": "AMX-10M ACRA",
-                "href": "https://wiki.biligame.com/metalwaltz/AMX-10M ACRA"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:AMX-10M_ACRA正面照.png"
               },
               {
                 "name": "Pill-Box",
@@ -59,7 +63,7 @@
               },
               {
                 "name": "ISU-122-2",
-                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:ISU-122-2%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:ISU-122-2正面照.png"
               }
             ],
             [
@@ -94,7 +98,7 @@
               },
               {
                 "name": "M1 CATTB",
-                "href": "https://wiki.biligame.com/metalwaltz/M1 CATTB"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:M1_CATTB正面照.png"
               },
               {
                 "name": "432工程",
@@ -177,6 +181,10 @@
               {
                 "name": "AMX-10 ALLARM",
                 "href": "https://wiki.biligame.com/metalwaltz/AMX-10_ALLARM"
+              },
+              {
+                "name": "M47 ARLT",
+                "href": "https://wiki.biligame.com/metalwaltz/文件:M47_ARLT正面照.png"
               }
             ],
             [
@@ -553,7 +561,7 @@
               },
               {
                 "name": "Sd.Kfz.251 Calliope",
-                "href": "https://wiki.biligame.com/metalwaltz/Sd.Kfz.251 Calliope"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:Sd.Kfz.251_Calliope正面照.png"
               }
             ],
             [
@@ -585,7 +593,11 @@
               },
               {
                 "name": "292工程",
-                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:292%E5%B7%A5%E7%A8%8B%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:292工程正面照.png"
+              },
+              {
+                "name": "鼠式II型",
+                "href": "https://wiki.biligame.com/metalwaltz/文件:鼠式II型正面照.png"
               }
             ],
             [
@@ -630,7 +642,7 @@
               },
               {
                 "name": "M1 CATTB",
-                "href": "https://wiki.biligame.com/metalwaltz/M1 CATTB"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:M1_CATTB正面照.png"
               },
               {
                 "name": "米诺陶",
@@ -660,7 +672,11 @@
               },
               {
                 "name": "ISU-122-2",
-                "href": "/metalwaltz/%E6%96%87%E4%BB%B6:ISU-122-2%E6%AD%A3%E9%9D%A2%E7%85%A7.png"
+                "href": "https://wiki.biligame.com/metalwaltz/文件:ISU-122-2正面照.png"
+              },
+              {
+                "name": "M47 ARLT",
+                "href": "https://wiki.biligame.com/metalwaltz/文件:M47_ARLT正面照.png"
               }
             ],
             [
